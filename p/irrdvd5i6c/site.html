@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<title>Test site that pastes the embed code</title>
+<style>body{font:16px sans-serif;max-width:900px;margin:24px auto}textarea{width:100%;height:240px;font:12px monospace}button{font-size:16px;padding:8px 16px;margin:12px 0}</style>
+</head>
+<body>
+<h1>Test site (stands in for the victim's own site)</h1>
+<p>Demonstrates Sketchfab's collection embed code running a script on the site it is pasted into.</p>
+<label for="code">HTML block</label>
+<textarea id="code"></textarea>
+<button id="publish">Publish</button>
+<div id="post"></div>
+<script>
+document.cookie = "demo_session=fake-value-for-this-test; path=" + location.pathname;
+document.getElementById("publish").onclick = function () {
+  document.getElementById("post").innerHTML = document.getElementById("code").value;
+};
+</script>
+</body>
+</html>
