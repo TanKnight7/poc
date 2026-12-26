@@ -1,0 +1,11 @@
+<!doctype html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>Sketchfab embed internal=1 whitelist bypass (public model e3c3072, no data collected)</title>
+<style>body{font-family:sans-serif;margin:8px}.lbl{font-weight:bold;margin:6px 0 2px}iframe{width:600px;height:230px;border:2px solid #333;display:block}</style></head>
+<body>
+<div class="lbl">A: iframe referrerpolicy="no-referrer" + internal=1 &rarr; premium options kept: red UI, no watermark, no title</div>
+<iframe referrerpolicy="no-referrer" src="https://sketchfab.com/models/e3c3072cab4b4ef2ba8bc796f588d1ef/embed?internal=1&amp;autostart=0&amp;ui_watermark=0&amp;ui_watermark_link=0&amp;ui_color=ff0000&amp;ui_infos=0"></iframe>
+<div class="lbl">B: control, identical URL with the default referrer policy &rarr; guard redirects, internal stripped: default button, watermark and title restored</div>
+<iframe src="https://sketchfab.com/models/e3c3072cab4b4ef2ba8bc796f588d1ef/embed?internal=1&amp;autostart=0&amp;ui_watermark=0&amp;ui_watermark_link=0&amp;ui_color=ff0000&amp;ui_infos=0"></iframe>
+<p>Demonstrates the Sketchfab embed internal=1 whitelist bypass on a public model. No data is collected.</p>
+</body></html>
