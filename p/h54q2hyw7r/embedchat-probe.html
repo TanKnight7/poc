@@ -1,0 +1,25 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>embed/chat cross-origin frame probe (hunt-30 i6216)</title>
+<body>
+<h1>embed/chat frame probe</h1>
+<p>Read-only: frames www.epicgames.com/help/embed/chat from this cross-origin page and lists any postMessage the frame sends to its parent. No message is sent to the target.</p>
+<pre id="log">start</pre>
+<iframe id="f" src="https://www.epicgames.com/help/embed/chat?lang=en&throttled=false" width="900" height="500"></iframe>
+<script>
+var logEl = document.getElementById('log');
+function log(m){ logEl.textContent += '\n' + m; }
+window.addEventListener('message', function(e){
+  var d;
+  try { d = JSON.stringify(e.data).slice(0, 300); } catch (err) { d = String(e.data); }
+  log('MSG origin=' + e.origin + ' data=' + d);
+});
+var f = document.getElementById('f');
+f.addEventListener('load', function(){ log('iframe load event fired'); });
+setTimeout(function(){
+  try { log('contentDocument reachable=' + !!f.contentWindow.document); }
+  catch (e) { log('contentDocument blocked: ' + e.name); }
+}, 6000);
+</script>
+</body>
