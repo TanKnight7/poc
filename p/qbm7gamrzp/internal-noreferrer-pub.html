@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>Sketchfab embed internal=1 noreferrer test (public model e3c3072, no data collected)</title>
+<style>body{font-family:sans-serif;margin:10px} iframe{width:700px;height:270px;border:2px solid #333;display:block}</style></head>
+<body>
+<h3>A: referrerpolicy="no-referrer" + internal=1 &amp; ui_watermark=0 &amp; ui_color=ff0000</h3>
+<iframe id="a" referrerpolicy="no-referrer" src="https://sketchfab.com/models/e3c3072cab4b4ef2ba8bc796f588d1ef/embed?internal=1&autostart=1&ui_watermark=0&ui_watermark_link=0&ui_color=ff0000&ui_infos=0" width="700" height="270"></iframe>
+<h3>B: default referrer policy + same internal=1 URL</h3>
+<iframe id="b" src="https://sketchfab.com/models/e3c3072cab4b4ef2ba8bc796f588d1ef/embed?internal=1&autostart=1&ui_watermark=0&ui_watermark_link=0&ui_color=ff0000&ui_infos=0" width="700" height="270"></iframe>
+<h3>C: control, referrerpolicy="no-referrer" WITHOUT internal (ui_watermark=0 &amp; ui_color=ff0000 ignored for anonymous)</h3>
+<iframe id="c" referrerpolicy="no-referrer" src="https://sketchfab.com/models/e3c3072cab4b4ef2ba8bc796f588d1ef/embed?autostart=1&ui_watermark=0&ui_watermark_link=0&ui_color=ff0000&ui_infos=0" width="700" height="270"></iframe>
+<p>Test page: Sketchfab public embed option handling in cross-origin iframes. Public model e3c3072cab4b4ef2ba8bc796f588d1ef. No data collected.</p>
+</body></html>
