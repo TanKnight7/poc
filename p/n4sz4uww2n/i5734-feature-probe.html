@@ -1,0 +1,73 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>i5734 escalation probe: which Viewer API features exist on public model e3c3072 (no-referrer '*' fallback)</title>
+<body>
+<h3>i5734 feature probe (public model e3c3072cab4b4ef2ba8bc796f588d1ef, no-referrer embed)</h3>
+<iframe id="f" referrerpolicy="no-referrer" width="480" height="360"
+ src="https://sketchfab.com/models/e3c3072cab4b4ef2ba8bc796f588d1ef/embed?api_version=1.12.1&api_id=prb1&autostart=1"></iframe>
+<pre id="log" style="white-space:pre-wrap"></pre>
+<script>
+var L = [], pre = document.getElementById('log');
+function add(s) { L.push(s); window.__out = L; pre.textContent = L.join('\n'); }
+function tr(v, n) { var s; try { s = JSON.stringify(v); } catch (e) { s = String(v); } if (s === undefined) s = 'undefined'; return s.length > (n || 300) ? s.slice(0, n || 300) + '...(' + s.length + ')' : s; }
+var f = document.getElementById('f');
+var iid = 'prb1', inited = false, sent = false, ready = false;
+function send(m) { try { f.contentWindow.postMessage(m, '*'); } catch (e) { add('senderr ' + e); } }
+var reqs = [
+  ['getAnnotationList', []],
+  ['getLight', [0]],
+  ['getPostProcessing', []],
+  ['getBackgroundList', []],
+  ['getEnvironmentList', []],
+  ['getAnimations', []],
+  ['getCurrentTime', []],
+  ['getSceneGraph', []],
+  ['getNodeMap', []],
+  ['getRootMatrixNode', []],
+  ['getMaterialList', []],
+  ['getWorldToScreenCoordinates', [[0, 0, 0]]],
+  ['pickColor', [5, 5]],
+  ['getEnvironment', []],
+  ['getFov', []],
+  ['getWireframe', []],
+  ['getShadingStyle', []],
+  ['getScreenShot', []]
+];
+var ri = 0, t0 = 0;
+function runBattery() {
+  if (sent) return; sent = true;
+  add('BATTERY-START ' + new Date().toISOString());
+  var iv = setInterval(function () {
+    if (ri >= reqs.length) { clearInterval(iv); add('BATTERY-END'); return; }
+    var q = reqs[ri];
+    add('REQ ' + q[0] + ' ' + tr(q[1], 120));
+    send({type: 'api.request', instanceId: iid, requestId: 'b' + ri + '-' + q[0], member: q[0], arguments: q[1]});
+    ri++;
+  }, 400);
+}
+window.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type === 'api.initialize.result') {
+    if (!inited) {
+      inited = true; t0 = Date.now();
+      var mem = d.results && d.results[2];
+      add('INIT-RESULT origin=' + e.origin + ' members=' + (mem && mem.length) + ' ' + tr(mem, 1500));
+    }
+    return;
+  }
+  if (d.type === 'api.event') {
+    var ev = d.results && d.results[0];
+    if (ev === 'viewerready' && !ready) { ready = true; add('EVENT viewerready at +' + (Date.now() - t0) + 'ms'); }
+    add('EVENT ' + tr(d.results, 160));
+    return;
+  }
+  add('RESP origin=' + e.origin + ' type=' + d.type + ' req=' + d.requestId + ' ' + tr(d.results, 400));
+});
+setInterval(function () {
+  if (!inited) send({type: 'api.initialize', requestId: 'init', name: '1.12.1', instanceId: iid});
+  else if (!sent && Date.now() - t0 > 6000) runBattery();
+}, 1000);
+add('page-load ' + location.href);
+</script>
+</body>
