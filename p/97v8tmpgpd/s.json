@@ -1,0 +1,21 @@
+{
+  "swagger": "2.0",
+  "info": {"title": "t", "version": "1.0"},
+  "basePath": "/",
+  "paths": {
+    "/x": {
+      "get": {
+        "summary": "x",
+        "responses": {"200": {"description": "ok", "schema": {"$ref": "#/definitions/P"}}}
+      }
+    }
+  },
+  "definitions": {
+    "P": {
+      "type": "object",
+      "properties": {
+        "a": {"type": "string", "description": "<img src=x onerror=alert(document.domain)>"}
+      }
+    }
+  }
+}
