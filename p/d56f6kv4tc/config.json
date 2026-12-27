@@ -1,9 +1,0 @@
-{
-  "model": "4d9d1eaa3efe44099a223192d418c17d",
-  "params": {"autostart": 1},
-  "config": [
-    {"name": "ZQN1<img src=x onerror=alert(document.domain)>", "type": "color", "material": ["seat"],
-     "options": [{"name": "ZQO1\"><img src=x onerror=alert(document.domain)>", "color": "#2B4462"}],
-     "default": "#2B4462"}
-  ]
-}
