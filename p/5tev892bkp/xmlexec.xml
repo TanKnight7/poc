@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:html="http://www.w3.org/1999/xhtml" xmlns:svg="http://www.w3.org/2000/svg">
+  <channel>
+    <title>i7862 XML-execution capability test</title>
+    <description>Checks whether this browser executes XHTML/SVG-namespaced script inside an XML-typed document. No target data.</description>
+    <html:script>window.zq7862_html = 1; document.title = 'HTMLNS-FIRED';</html:script>
+    <svg:svg><svg:script>window.zq7862_svg = 1;</svg:script></svg:svg>
+    <html:img src="x" onerror="window.zq7862_onerr = 1;"/>
+  </channel>
+</rss>
