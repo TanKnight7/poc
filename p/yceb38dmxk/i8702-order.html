@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>i8702 order</title>
+<script>
+// Local harness with dummy cookies on THIS origin only.
+var Q=new URLSearchParams(location.search),M=Q.get('m')||'order',H=location.hostname;
+function host(v,exp){document.cookie='sb_csrftoken='+v+'; path=/; secure'+(exp?'; max-age='+exp:'');}
+function dom(v){document.cookie='sb_csrftoken='+v+'; path=/; secure; domain='+H;}
+function deld(){document.cookie='sb_csrftoken=; path=/; secure; max-age=0; domain='+H;}
+function delh(){document.cookie='sb_csrftoken=; path=/; secure; max-age=0';}
+function raw(){return document.cookie.split(/; */).filter(function(c){return /^sb_csrf/.test(c);}).join(' | ');}
+function get(){return ((e=document.cookie)=>e.split(/; */g).reduce(((e,t)=>{const s=t.indexOf("="),r=decodeURIComponent(t.substr(0,s)),a=decodeURIComponent(t.substr(s+1));return e[r]=a,e}),{}))(document.cookie)['sb_csrftoken'];}
+var rows=[];function add(l){rows.push(l+' => raw: '+raw()+' => reader: '+get());}
+if(M==='victim'){host('HOST',31449600+Math.floor(Math.random()*1000));add('victim head, right after host refresh');}
+</script></head><body><button id="go">open</button><pre id="out"></pre>
+<script>
+if(M==='victim'){var B='https://static.sketchfab.com/static/builds/web/dist/';
+['bc8e3f5f2b678b1def38df63f34ce14d','da8ed87c0adc4ddd8992e5e8cbf906fc','b60d78996af48708d0e0d42c2b90490b','962d0f73ab086e3ab31c480eb76b8043'].forEach(function(f){document.write('<script src="'+B+f+'-v2.js"><\/script>');});}
+</script>
+<script>
+var out=document.getElementById('out');
+if(M==='victim'){add('victim end of body, after bundles');if(opener)opener.postMessage(rows,location.origin);out.textContent=rows.join('\n');}
+else if(M==='order'){
+ delh();deld();host('HOST',1000);dom('DOM');add('A host(max-age 1000), domain');
+ host('HOST',2000);add('B then host same value, new expiry');
+ dom('DOM');add('C then domain re-set same value');
+ dom('DOM2');add('D then domain re-set new value');
+ host('HOST',3000);deld();dom('DOM');add('E host refresh, then domain deleted and set');
+ delh();deld();out.textContent=rows.join('\n')+'\nleft: '+raw();
+}else{
+ var loop=M==='loop',res=[],N=+(Q.get('n')||5),i=0;
+ addEventListener('message',function(e){if(e.origin!==location.origin)return;res.push('run '+i+' '+e.data.join('  ||  '));if(i<N)run();else{clearInterval(t);delh();deld();w.close();out.textContent=M+'\n'+res.join('\n')+'\nleft: '+raw();}});
+ var w,t;function run(){i++;delh();deld();host('HOST',1000);dom('DOM');w.location=location.pathname+'?m=victim&i='+i;}
+ document.getElementById('go').onclick=function(){w=window.open('about:blank','i8702v');if(loop)t=setInterval(function(){deld();dom('DOM');},5);run();};
+}
+</script></body></html>
