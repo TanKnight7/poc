@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:html="http://www.w3.org/1999/xhtml">
-  <channel>
-    <title>i7862 capability test: namespaced script inside an HTTP-served application/xml body</title>
-    <description>Demonstrates only that this browser executes an XHTML-namespaced script element inside an XML-typed response. Served from the researcher's own host, no target or user data.</description>
-    <html:script>alert(document.domain)</html:script>
-  </channel>
-</rss>
