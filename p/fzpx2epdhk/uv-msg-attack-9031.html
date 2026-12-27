@@ -1,0 +1,32 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><title>uvfuns message-listener cross-origin test - hunt-33 9031 (authorized)</title>
+<h1>uvfuns.com postMessage listener test</h1>
+<p>Frames https://uvfuns.com/ and posts candidate messages to it. Logs any reply.</p>
+<pre id="log"></pre>
+<iframe id="f1" src="https://uvfuns.com/" style="width:900px;height:400px"></iframe>
+<iframe id="f2" src="https://uvfuns.com/foryou" style="width:900px;height:400px"></iframe>
+<script>
+var L=document.getElementById('log');
+function log(s){L.textContent+=s+'\n';}
+window.addEventListener('message',function(e){log('REPLY from '+e.origin+' data='+JSON.stringify(e.data).slice(0,200));});
+var msgs=[
+ '\u001b[0m',
+ '{"msgType":"RESULT","msg":{"result":1,"type":1,"token":"ZQ"}}',
+ '{"msgType":"EVENT","msg":{"x":1}}',
+ 'setImmediate$1$0',
+ {xdArbiterRegister:true,xdProxyName:'parent',origin:'https://tanknight.blog'},
+ {xdArbiterRegisterAck:'canvas'},
+ '{"xd_action":"plugin_ready","name":"x"}',
+ '{"params":{"id":"x","clientId":"y"}}',
+ '{"type":"OAUTH2_CLIENT","params":{"id":"x","clientId":"y"}}',
+ 'null','0','true'
+];
+setTimeout(function(){
+ ['f1','f2'].forEach(function(id){
+  var w=document.getElementById(id).contentWindow; if(!w){log(id+' no window');return;}
+  msgs.forEach(function(m){ try{ w.postMessage(m,'*'); log(id+' sent '+JSON.stringify(m).slice(0,80)); }catch(e){log(id+' err '+e);} });
+ });
+ log('iframes loaded: f1='+(!!document.getElementById('f1').contentWindow)+' f2='+(!!document.getElementById('f2').contentWindow));
+},2500);
+setTimeout(function(){log('done, replies='+ (L.textContent.match(/REPLY/g)||[]).length);},6000);
+</script>
