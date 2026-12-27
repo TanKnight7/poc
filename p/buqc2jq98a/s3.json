@@ -1,0 +1,23 @@
+{
+  "swagger": "2.0",
+  "info": {"title": "t", "version": "1.0", "description": "INFO ![z](q 'a\" onerror=\"window.__h=1') end"},
+  "basePath": "/",
+  "paths": {
+    "/x": {
+      "get": {
+        "summary": "sum",
+        "responses": {"200": {"description": "ok", "schema": {"$ref": "#/definitions/P"}}}
+      }
+    }
+  },
+  "definitions": {
+    "P": {
+      "type": "object",
+      "properties": {
+        "e": {"type": "string", "description": "E ![z](q 'a\" onerror=\"window.__e=1')"},
+        "f": {"type": "string", "description": "F [x](<javascript:alert(document.domain)>)"},
+        "g": {"type": "string", "description": "G [x](javascript:alert&#40;document.domain&#41;)"}
+      }
+    }
+  }
+}
