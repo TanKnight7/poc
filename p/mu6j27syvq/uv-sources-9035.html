@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="referrer" content="unsafe-url"><title>Source check 9035</title></head>
+<body>
+<h1>Browser-only source check</h1>
+<p>Authorized test. Opens uvfuns.com with a marker in window.name, in the referrer and in the hash. The markers only set an attribute on the page if they are ever parsed as HTML. Nothing is collected.</p>
+<button id="go">Open uvfuns.com</button>
+<script>
+if (!location.search) history.replaceState(null, '', location.pathname + '?r=zq9035r%3Cb%3E');
+function m(t){ return t + "\"'><img src=x onerror=\"document.documentElement.setAttribute('data-" + t + "','1')\">"; }
+document.getElementById('go').onclick = function () {
+  window.open('https://uvfuns.com/foryou?share_id=zq9035s&page_source=zq9035p&pwa_source=zq9035w#' + m('zq9035h'), m('zq9035n'));
+};
+</script>
+</body></html>
