@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>sink-copy</title></head><body>
+<p>Own copy of a login page error sink, for authorized bug bounty testing. Inert marker function only: no alert, no data, no account, nothing sent anywhere.</p>
+<form id="loginForm" action="/own-form-target" onsubmit="return false"><div id="error-msg"><span id="error-msg-from-server"></span></div></form>
+<pre id="log">log:
+</pre>
+<script>
+window.zqm=function(n){document.title='ZQM'+n;document.getElementById('log').textContent+='zqm('+n+') ran\n';return 1};
+window.onpageshow=function(){setTimeout(function(){
+  document.getElementById('error-msg-from-server').innerHTML=decodeURIComponent(location.hash.slice(1));
+  document.getElementById('log').textContent+='injected; form.action='+document.getElementById('loginForm').action+'; baseURI='+document.baseURI+'\n';
+},300)};
+</script>
+</body></html>
