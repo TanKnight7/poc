@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>ZQCAN_NOJS_TITLE</title></head>
+<body><p id="static">ZQCAN_STATIC_TEXT</p>
+<script>
+document.title = "ZQCAN_JS_TITLE";
+var d = document.createElement('div'); d.id='injected'; d.textContent='ZQCAN_JS_INLINE_BODY';
+document.body.appendChild(d);
+setTimeout(function(){ var e=document.createElement('div'); e.id='delayed'; e.textContent='ZQCAN_JS_DELAYED_BODY'; document.body.appendChild(e); }, 1200);
+</script></body></html>
