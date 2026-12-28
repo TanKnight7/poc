@@ -1,3 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>frame</title>
-<p>Authorized bug bounty test. This frame posts one fixed message to its parent page once a second for 15 seconds. It collects nothing.</p>
-<script>var n=0,t=setInterval(function(){parent.postMessage(JSON.stringify({captcha_response:"zqm"}),"*");if(++n>=15)clearInterval(t)},1000)</script>
