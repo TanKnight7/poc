@@ -1,8 +1,0 @@
-<meta name="robots" content="noindex, nofollow">
-<!doctype html><title>js url semantic test</title>
-<p>testing whether javascript URL with host authority executes</p>
-<script>
-var u = 'javascript://gaming.amazon.com/%0aalert(document.domain)';
-document.title = 'hostname=' + new URL(u).hostname;
-setTimeout(function(){ location.href = u; }, 300);
-</script>
