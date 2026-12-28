@@ -1,0 +1,39 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset="utf-8"><title>relay postMessage marker test</title>
+<p>Sends harmless marker messages to relay.amazon.com from another origin and lists replies. Collects nothing.</p>
+<button id="pop" onclick="pop('/')">popup home</button> <button id="popfaq" onclick="pop('/faq')">popup faq</button>
+<button id="fr" onclick="fr('/')">frame home</button> <button id="frfaq" onclick="fr('/faq')">frame faq</button>
+<button id="send" onclick="sendAll()">send</button>
+<pre id="log"></pre><div id="box"></div>
+<script>
+var T=null,label='',L=document.getElementById('log'),R='https://relay.amazon.com';
+var base=location.href.replace(/[^\/]*$/,'');
+function log(s){L.textContent+=s+'\n';}
+function pop(p){label='popup'+p;T=window.open(R+p,'zqpop');log('opened '+label+' handle='+(!!T));}
+function fr(p){label='frame'+p;var f=document.createElement('iframe');f.width=1100;f.height=420;f.src=R+p;document.getElementById('box').replaceChildren(f);T=f.contentWindow;f.onload=function(){log('frame loaded '+p)};}
+addEventListener('message',function(e){var d;try{d=typeof e.data=='string'?e.data:JSON.stringify(e.data)}catch(x){d='?'}log('REPLY from '+e.origin+' ports='+e.ports.length+' '+String(d).slice(0,500));});
+function msgs(){
+ var w=label.replace(/\W/g,'');
+ function u(n){return base+'zqm-'+w+'-'+n+'.js';}
+ function h(n){return 'zqm"\'><img src="'+u(n)+'">';}
+ var o=[];
+ // TrustArc
+ o.push({PrivacyManagerAPI:{timestamp:1,action:'getConsent',self:'relay.amazon.com',domain:'relay.amazon.com',authority:'relay.amazon.com',type:h('ta1')}});
+ o.push({PrivacyManagerAPI:{timestamp:2,action:'getConsent',self:h('ta2')}});
+ o.push({PrivacyManagerAPI:{timestamp:3,action:'getConsentDecision',self:h('ta3')}});
+ o.push({PrivacyManagerAPI:{timestamp:4,action:h('ta4'),self:'x'}});
+ o.push({PrivacyManagerAPI:{source:'asserted',self:'relay.amazon.com',consent:h('ta5'),thesrc:u('ta5b'),capabilities:[]}});
+ o.push({source:'preference_manager',message:h('ta6'),data:h('ta6b')});
+ // Pendo designer / launch
+ ['module','connect','debug','disconnect','pendo-designer-launch::launch','pendo-preview::launch','pendo-debugger::launch','pendo-designer-launch::get-token'].forEach(function(t,i){
+  o.push({type:t,moduleURL:u('pd'+i),url:u('pd'+i+'u'),host:base,baseUrl:base,lookaside:u('pd'+i+'l'),options:{host:base,target:'latest',lookaside:base},data:{url:u('pd'+i+'d'),html:h('pd'+i+'h')}});});
+ // Pendo cross frame store
+ o.push({action:'pendo::connect',frameId:'zqm'});
+ o.push({action:'pendo::connectSuccess'});
+ o.push({action:'frames/receiveStartPreview',apiKey:'28a24577-c7fa-4d0c-52b2-e8a706b20b8b',frameId:'zqm','pendo-preview':{livePreview:{url:u('pf1')},guideId:'zqm'}});
+ // Pendo messenger (line 116) and replay (line 104)
+ o.push({name:'zqm',type:'request',sender:'pendo',requestId:'1',data:JSON.stringify({url:u('pm1'),html:h('pm1h')})});
+ o.push({type:'rrweb',origin:location.origin,isCheckout:false,event:{type:4,timestamp:1,data:{href:u('rr1')}}});
+ return o;}
+function sendAll(){var o=msgs(),n=0;o.forEach(function(m){T.postMessage(JSON.stringify(m),R);T.postMessage(m,R);n+=2;});log('sent '+n+' messages to '+label);}
+</script>
