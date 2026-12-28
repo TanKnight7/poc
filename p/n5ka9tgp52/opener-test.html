@@ -1,0 +1,20 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset="utf-8"><title>opener test</title>
+<h1>Opener-direction test for kdp.amazon.com</h1>
+<p>Click the link to open KDP in a new tab with rel="opener" (real click, target=_blank).</p>
+<a id="lk" target="_blank" rel="opener" href="https://kdp.amazon.com/en_US/?zqmopener=1#zqmhash">open KDP</a>
+<pre id="out">idle</pre>
+<script>
+var w=null;
+document.getElementById('lk').addEventListener('click', function(){ setTimeout(function(){ w=window.open('', 'kdpwin'); document.getElementById('out').textContent='after click, w='+(w?'yes':'no'); if(w){ var msgs=[
+ 'zqmstr',
+ {type:'zqm', url:'javascript:alert(1)', data:{x:1}},
+ {feature:'retail_service_worker_messaging', command:'log_tag', data:{tag:'zqmopener'}},
+ {feature:'retail_service_worker_messaging', command:'log_error', data:{message:'zqmopener', attribution:'zqm'}},
+ {command:'mqa', url:'https://example.com/zqm', payload:{}},
+ {action:'redirect', url:'javascript:alert(document.domain)'},
+ {type:'location', href:'javascript:alert(1)'},
+ {event:'hashchange', hash:'#zqmopener'},
+ {type:'navigate', to:'https://example.com/zqm'}
+]; msgs.forEach(function(m,i){ try{w.postMessage(m,'*')}catch(e){} }); document.getElementById('out').textContent='posted '+msgs.length+' messages to '+w.length+' window'; } }, 3000); });
+</script>
