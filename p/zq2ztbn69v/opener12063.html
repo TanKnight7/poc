@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>opener census 12063</title></head>
+<body>
+<h3>Opener-side postMessage census (authorized PUBG BBP test, intent 12063)</h3>
+<p>Opens creators.krafton.com/en-US/social-media-popup as a popup, records any message the popup sends to this opener, and posts a plain marker into the popup.</p>
+<button id="go">open popup</button>
+<pre id="log">no events yet</pre>
+<script>
+var L=[];var el=document.getElementById('log');
+function log(s){L.push(new Date().toISOString().substr(11,12)+' '+s);el.textContent=L.join('\n');document.documentElement.setAttribute('data-zqlog',L.join(' | '));}
+window.addEventListener('message',function(e){
+  var d;try{d=typeof e.data==='string'?e.data:JSON.stringify(e.data)}catch(x){d='[unserialisable]'}
+  log('MESSAGE origin='+e.origin+' source_is_popup='+(e.source===window.zqw)+' data='+String(d).slice(0,300));
+},false);
+window.onmessage=window.onmessage;
+var w=null;
+document.getElementById('go').addEventListener('click',function(){
+  w=window.open('https://creators.krafton.com/en-US/social-media-popup?platform=kcn_twitter&tag=zqtag12063&code=zqcode12063','zqpop','width=800,height=600');
+  window.zqw=w;
+  log('opened popup, handle='+(w?'yes':'null'));
+  var n=0;
+  var t=setInterval(function(){
+    n++;
+    if(!w||w.closed){log('popup closed after '+n+' ticks');clearInterval(t);return}
+    try{w.postMessage({type:'zqmarker12063',text:'zqmarker12063'},'*');}catch(x){log('post err '+x)}
+    try{w.postMessage('zqmarker12063','*');}catch(x){}
+    if(n>40){clearInterval(t);log('stopped posting')}
+  },500);
+});
+</script>
+</body></html>
