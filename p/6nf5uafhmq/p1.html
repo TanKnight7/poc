@@ -1,0 +1,24 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset=utf-8><meta name=robots content="noindex, nofollow">
+<title>partitioned frame test</title>
+<h3>Authorized bug bounty test (KRAFTON BBP). Cookie-partition check.</h3>
+<p>This page frames accounts.krafton.com and walks an OIDC login error flow with a harmless marker. It collects nothing.</p>
+<button id=b style="font-size:20px">Start</button>
+<pre id=log></pre>
+<div>f1 (sandboxed, scripts off):<br><iframe id=f1 sandbox="allow-same-origin" width=700 height=120></iframe></div>
+<div>f2 (scripts on):<br><iframe id=f2 width=700 height=300></iframe></div>
+<script>
+const q=new URLSearchParams(location.search);
+const MK=q.get('mark')||'zqpf1';
+const D1=+(q.get('d1')||3000), D2=+(q.get('d2')||3000);
+const B='https://accounts.krafton.com';
+const AUTH=B+'/oidc/auth?client_id=cee838e9-4987-411c-8274-89ed8bf81b4d&redirect_uri=https%3A%2F%2Fpubg.com%2Fmain&response_type=code&scope=openid&prompt=login&state=zqm1&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256';
+const CB=B+'/auth/facebook/callback?error_code=100&error_message='+encodeURIComponent(MK);
+const L=B+'/oidcViews/en/oidclogin';
+const add=s=>{log.textContent+=new Date().toISOString().slice(11,23)+' '+s+'\n'};
+b.onclick=()=>{
+  if(q.has('noauth')){add('skip auth');f1.src=CB;}
+  else {add('f1 -> /oidc/auth');f1.src=AUTH; setTimeout(()=>{add('f1 -> facebook callback');f1.src=CB;},D1);}
+  setTimeout(()=>{add('f2 -> oidcViews/en/oidclogin');f2.src=L;}, q.has('noauth')?D2:D1+D2);
+};
+</script>
