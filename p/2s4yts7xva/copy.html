@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>sink copy (own page)</title></head><body>
+<p>Own copy of a login page sink. The error answer is a constant from the hash. No account, no data.</p>
+<form id="loginForm" onsubmit="return false"><div id="error-msg"><span id="error-msg-from-server"></span><a href="#" id="error-link-from-server"></a></div></form>
+<script>
+window.onpageshow=function(){setTimeout(function(){
+ var jsonResult=JSON.parse(JSON.stringify({error:{message:decodeURIComponent(location.hash.slice(1))}}));
+ document.getElementById('error-msg-from-server').innerHTML=jsonResult.error.message;
+},300)};
+</script>
+<script src="https://accounts.krafton.com/R9mvELcmlI/OwvrZFnW/Mu/rNrY/WhZVcGdeLAQ/Tit-/CyoyYW8o" async defer></script>
+<div id="sec-overlay" style="display:none;"><div id="sec-container"></div></div>
+</body></html>
