@@ -1,0 +1,151 @@
+<!doctype html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>sensor2 instrumentation harness (intent 12115)</title></head>
+<body>
+<h3>Akamai sensor2 instrumentation harness</h3>
+<p>Loads the accounts.krafton.com bot sensor on this origin with the network stubbed, then posts messages at it and logs what it reads.</p>
+<pre id="out" style="white-space:pre-wrap;font:11px monospace"></pre>
+<script>
+(function(){
+  var L=[];
+  function log(){ var a=[].slice.call(arguments).map(function(x){
+      try{ return typeof x==='string'?x:JSON.stringify(x); }catch(e){ return String(x); } }).join(' ');
+    L.push(a);
+    if(L.length<4000){ var o=document.getElementById('out'); if(o) o.textContent=L.join('\n'); }
+    try{ document.documentElement.setAttribute('data-zqlog', JSON.stringify(L.slice(-400))); }catch(e){}
+  }
+  window.__zqlog=log; window.__zqL=L;
+  function st(){ try{ return (new Error()).stack.split('\n').slice(2,5).join(' | ').slice(0,300); }catch(e){ return '?'; } }
+
+  var XO=XMLHttpRequest.prototype.open, XS=XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open=function(m,u){ this.__zq={m:m,u:String(u)}; log('XHR.open',m,String(u),st()); };
+  XMLHttpRequest.prototype.send=function(b){ log('XHR.send',JSON.stringify(this.__zq||{}),'bodylen='+(b?String(b).length:0),String(b||'').slice(0,200));
+    var self=this;
+    setTimeout(function(){ try{
+      Object.defineProperty(self,'readyState',{value:4,configurable:true});
+      Object.defineProperty(self,'status',{value:200,configurable:true});
+      Object.defineProperty(self,'responseText',{value:'{"success":true}',configurable:true});
+      Object.defineProperty(self,'response',{value:'{"success":true}',configurable:true});
+      if(self.onreadystatechange) self.onreadystatechange();
+      if(self.onload) self.onload();
+    }catch(e){ log('XHRstubErr',String(e)); } },10);
+  };
+  window.fetch=function(u,o){ log('FETCH',String(u&&u.url||u),JSON.stringify(o&&o.method||''),st());
+    return Promise.resolve(new Response('{"success":true}',{status:200})); };
+  if(navigator.sendBeacon) navigator.sendBeacon=function(u,d){ log('BEACON',String(u),String(d||'').slice(0,200)); return true; };
+
+  var AEL=EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener=function(t,f,o){
+    var who = this===window?'window':(this===document?'document':(this&&this.tagName||String(this)));
+    if(/message/i.test(t)) log('*** MESSAGE LISTENER ***',who,t,st(),String(f).slice(0,300));
+    else log('addEventListener',who,t);
+    return AEL.apply(this,arguments);
+  };
+  try{ Object.defineProperty(window,'onmessage',{set:function(f){ log('*** window.onmessage SET ***',String(f).slice(0,400)); },get:function(){return null;},configurable:true}); }catch(e){}
+
+  var gbi=document.getElementById.bind(document);
+  document.getElementById=function(id){ var r=gbi(id); log('getElementById',id,'->',r?'FOUND':'null'); return r; };
+  var qs=document.querySelector.bind(document);
+  document.querySelector=function(s){ var r=qs(s); log('querySelector',s,'->',r?'FOUND':'null'); return r; };
+  var GA=Element.prototype.getAttribute;
+  Element.prototype.getAttribute=function(n){ var v=GA.apply(this,arguments); if(/host|src|data|url|token/i.test(n)) log('getAttribute',this.tagName+'#'+this.id,n,'->',String(v)); return v; };
+  var SA=Element.prototype.setAttribute;
+  Element.prototype.setAttribute=function(n,v){ if(/^(src|href)$|^on|^data-(?!zqlog|zqdone)/i.test(n)) log('setAttribute',this.tagName+'#'+this.id,n,String(v).slice(0,300)); return SA.apply(this,arguments); };
+
+  function hook(proto,prop,label){
+    try{ var d=Object.getOwnPropertyDescriptor(proto,prop); if(!d||!d.set) return;
+      Object.defineProperty(proto,prop,{get:d.get,configurable:true,enumerable:d.enumerable,
+        set:function(v){ log('SINK '+label,(this.tagName||'')+'#'+(this.id||''),String(v).slice(0,400),st()); return d.set.call(this,v); }});
+    }catch(e){ log('hookErr',label,String(e)); }
+  }
+  hook(Element.prototype,'innerHTML','innerHTML');
+  hook(Element.prototype,'outerHTML','outerHTML');
+  hook(HTMLIFrameElement.prototype,'src','iframe.src');
+  hook(HTMLIFrameElement.prototype,'srcdoc','iframe.srcdoc');
+  hook(HTMLScriptElement.prototype,'src','script.src');
+  hook(HTMLScriptElement.prototype,'text','script.text');
+  hook(HTMLAnchorElement.prototype,'href','a.href');
+  var IAH=Element.prototype.insertAdjacentHTML;
+  Element.prototype.insertAdjacentHTML=function(p,h){ log('SINK insertAdjacentHTML',p,String(h).slice(0,300),st()); return IAH.apply(this,arguments); };
+  document.write=function(h){ log('SINK document.write',String(h).slice(0,300),st()); };
+  var CE=document.createElement.bind(document);
+  document.createElement=function(t){ if(/script|iframe|link/i.test(t)) log('createElement',t,st()); return CE(t); };
+  var AC=Node.prototype.appendChild;
+  Node.prototype.appendChild=function(n){ if(n&&/SCRIPT|IFRAME/.test(n.nodeName)) log('appendChild',n.nodeName,String(n.src||'').slice(0,300),st()); return AC.apply(this,arguments); };
+  window.open=function(u){ log('SINK window.open',String(u),st()); return null; };
+  try{ location.assign=function(u){ log('SINK location.assign',String(u),st()); };
+       location.replace=function(u){ log('SINK location.replace',String(u),st()); }; }catch(e){}
+  var DE=EventTarget.prototype.dispatchEvent;
+  EventTarget.prototype.dispatchEvent=function(e){
+    if(e&&e.type&&!/^(load|readystatechange|message|mouse|key|pointer)/.test(e.type))
+      log('dispatchEvent',e.type,JSON.stringify(e.detail||e.url||''),st());
+    return DE.apply(this,arguments); };
+  var OF=window.Function;
+  window.Function=function(){ var a=[].slice.call(arguments); if(a.join('').length>0) log('new Function',a.join(',').slice(0,200)); return OF.apply(this,a); };
+  window.Function.prototype=OF.prototype;
+
+  var JP=JSON.parse;
+  JSON.parse=function(s,r){
+    var o; try{ o=JP(s,r); }catch(e){ log('JSON.parse THREW',String(s).slice(0,120)); throw e; }
+    log('JSON.parse',String(s).slice(0,200),st());
+    if(o&&typeof o==='object'){
+      try{ return new Proxy(o,{ get:function(t,k){ if(typeof k==='string') log('  json.get ['+k+'] ->',JSON.stringify(t[k])); return t[k]; },
+                                has:function(t,k){ log('  json.has ['+String(k)+']'); return k in t; } }); }catch(e){}
+    }
+    return o;
+  };
+  log('HARNESS READY on',location.origin);
+})();
+</script>
+<script>
+(function(){
+  var SRC='https://accounts.krafton.com/R9mvELcmlI/OwvrZFnW/Mu/rNrYGLcftm2rpDQ5/SixucGdeLAQ/XlUl/Iix1Nwg';
+  var s=document.createElement('script'); s.src=SRC;
+  s.onload=function(){ window.__zqlog('SENSOR LOADED'); setTimeout(drive,2500); };
+  s.onerror=function(){ window.__zqlog('SENSOR LOAD ERROR'); };
+  document.head.appendChild(s);
+
+  function st(){ try{ return (new Error()).stack.split('\n').slice(2,4).join('|').slice(0,200);}catch(e){return '?';} }
+
+  function drive(){
+    var log=window.__zqlog;
+    log('=== DRIVE: posting messages ===');
+    var shapes=[
+      '{}',
+      JSON.stringify({type:'init'}),
+      JSON.stringify({captcha_response:'ZQTOKEN1',state_response:'ZQSTATE1',url:'https://zq.example/x',host:'zq.example',hostname:'zq.example',src:'https://zq.example/f.html',html:'<img src=x onerror=alert(1)>',redirect:'javascript:alert(1)',token:'ZQTOK',success:true,event:'zq',action:'zq',cmd:'zq',data:'zq',message:'zq',name:'zq',value:'zq',code:'zq',callback:'zq',origin:'https://zq.example'}),
+      JSON.stringify({sec_cpt:'1',captcha_reset:'true',challenge:'zq',provider:'zq',config:{url:'https://zq.example'}}),
+      'ZQPLAIN',
+      'akam:ZQ',
+      JSON.stringify(['zq1','zq2'])
+    ];
+    var i=0;
+    (function next(){
+      if(i>=shapes.length){ setTimeout(synthetic,800); return; }
+      var m=shapes[i++];
+      log('--> postMessage #'+i, String(m).slice(0,160));
+      try{ window.postMessage(m,'*'); }catch(e){ log('postErr',String(e)); }
+      setTimeout(next,350);
+    })();
+
+    function st2(){ try{ return (new Error()).stack.split('\n')[2].slice(0,120);}catch(e){return '?';} }
+
+    function synthetic(){
+      log('=== SYNTHETIC MessageEvent with getter probes ===');
+      var payload=shapes[2];
+      ['https://evil.example','null','https://accounts.krafton.com'].forEach(function(org){
+        var ev;
+        try{ ev=new MessageEvent('message',{data:payload}); }catch(e){ return; }
+        var reads=[];
+        ['origin','source','data','lastEventId','ports'].forEach(function(p){
+          try{ Object.defineProperty(ev,p,{configurable:true,get:function(){ reads.push(p+'@'+st2()); if(p==='origin')return org; if(p==='data')return payload; if(p==='source')return window; return null; }}); }catch(e){}
+        });
+        window.dispatchEvent(ev);
+        setTimeout(function(){ log('synthetic org='+org+' reads=',JSON.stringify(reads.slice(0,40))); },200);
+      });
+      setTimeout(function(){ log('=== DRIVE DONE ==='); document.documentElement.setAttribute('data-zqdone','1'); },1500);
+    }
+  }
+})();
+</script>
+</body></html>
