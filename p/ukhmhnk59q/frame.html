@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>frame</title>
+<p>Authorized bug bounty test. This frame posts a message to its parent page. It collects nothing.</p>
+<script>
+// Repeats, because the listener on the parent page may load late. Stops after 12 tries.
+let n=0; const t=setInterval(function(){ parent.postMessage(JSON.stringify({captcha_response:"zqm"}),"*"); if(++n>11) clearInterval(t) },1500);
+</script>
