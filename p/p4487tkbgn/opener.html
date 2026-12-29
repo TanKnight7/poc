@@ -1,0 +1,13 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="referrer" content="unsafe-url"><title>window.name and referrer test</title></head><body>
+<h1>window.name and referrer test</h1>
+<p>This page demonstrates that another site can choose the window.name and the full Referer address an opened page receives. It is used to check whether the opened page writes either value into its HTML. The values are harmless markers. It collects nothing and asks for nothing.</p>
+<div id="b"></div><pre id="o"></pre>
+<script>
+var T={sc:'https://sellercentral.amazon.com/',sell:'https://sell.amazon.com/',aff:'https://affiliate-program.amazon.com/',music:'https://music.amazon.com/',adv:'https://advertising.amazon.com/',auhome:'https://www.amazon.com.au/',aus:'https://www.amazon.com.au/s?k=hanes',audp:'https://www.amazon.com.au/dp/B07KXZ3VZL?th=1&psc=1',aunf:'https://www.amazon.com.au/zq-not-a-page'};
+var N='zqnm1\'"><img src=x data-zq=1 onerror=void(0)>zqnm2\\x3cb';
+var base=location.pathname;
+history.replaceState(null,'',base+"?zq4=zqr5\\x3czqr6\\&quot;zqr7&lt;b data-zq=2&gt;zqr8`zqr9{zqr10");
+for(var k in T){(function(k){var x=document.createElement('button');x.textContent='open '+k;x.id=k;x.style.margin='6px';x.onclick=function(){window.open(T[k],N)};document.getElementById('b').appendChild(x)})(k)}
+document.getElementById('o').textContent='Referer that will be sent: '+location.href+'\nwindow.name: '+N;
+</script></body></html>
