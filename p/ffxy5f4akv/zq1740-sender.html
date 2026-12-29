@@ -1,0 +1,14 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>zq1740 message sender harness</title>
+<body>sender harness</body>
+<script>
+function send(tag){
+  try{parent.postMessage({type:'zqmsg1',tag:tag,html:'<b id=zqmsg1>zqmsg1</b>',src:'javascript:alert(document.domain)',srcdoc:'<img src=x onerror=alert(1)>',url:'javascript:alert(1)'},'*');}catch(e){}
+  try{parent.postMessage('zqmsg1','*');}catch(e){}
+}
+send('load');
+setTimeout(function(){send('late');},300);
+setTimeout(function(){send('late2');},1200);
+</script>
