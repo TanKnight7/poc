@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>Attacker's site: open redirect demo</title>
+<style>body{font:20px/1.5 sans-serif;max-width:900px;margin:60px auto;padding:0 20px}code{background:#eee;padding:2px 6px;word-break:break-all}</style></head>
+<body><h1>This is the attacker's site, not TRAE</h1>
+<p>Demonstrates an open redirect from the Lark permission page on trae.ai. This page collects nothing.</p>
+<p>Origin: <code id="o"></code></p><p>Full address: <code id="h"></code></p><p>Referrer: <code id="r"></code></p>
+<script>o.textContent=location.origin;h.textContent=location.href;r.textContent=document.referrer||"(empty)";</script>
+</body></html>
