@@ -1,0 +1,20 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset="utf-8"><title>Copy test</title>
+<h1>Clipboard paste test</h1>
+<p>Sets a harmless marker (window.__pasted) if a paste handler runs HTML from the clipboard. Own test accounts only. Sends nothing out.</p>
+<button id="plain">1 plain img</button>
+<button id="bypass">2 rawtext img</button>
+<button id="srcdoc">3 rawtext srcdoc</button>
+<button id="bypasstext">4 rawtext img with text/plain</button>
+<p id="s">nothing copied</p>
+<script>
+const P={
+ plain:['<b>clip-plain</b><img src=x onerror=window.__pasted=1>',''],
+ bypass:['<b>clip-bypass</b><noscript><p title="</noscript><img src=x onerror=window.__pasted=2>"></p>',''],
+ srcdoc:['<b>clip-srcdoc</b><noscript><p title="</noscript><iframe srcdoc=clipframe></iframe>"></p>',''],
+ bypasstext:['<b>clip-both</b><noscript><p title="</noscript><img src=x onerror=window.__pasted=4>"></p>','clip-both']
+};
+let cur=null;
+document.addEventListener('copy',e=>{if(!cur)return;e.preventDefault();e.clipboardData.setData('text/html',P[cur][0]);if(P[cur][1])e.clipboardData.setData('text/plain',P[cur][1]);});
+for(const k in P)document.getElementById(k).onclick=()=>{cur=k;const r=document.execCommand('copy');document.getElementById('s').textContent='copied '+k+' '+r;cur=null;};
+</script>
