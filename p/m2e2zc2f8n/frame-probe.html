@@ -1,0 +1,45 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset=utf-8><title>intent 21582 framing probe</title>
+<style>body{font:13px monospace;margin:8px} #f{width:1200px;height:700px;border:1px solid #888} pre{white-space:pre-wrap;word-break:break-all}</style>
+<h4>Framing probe: which messages does the framed console page send to a parent on another origin? Shows origin, type and shape only. Values stay in this tab, nothing is sent out. Own test account only.</h4>
+<div id="meta"></div>
+<iframe id="f"></iframe>
+<table border=1 id="tbl"><thead><tr><th>t ms</th><th>origin</th><th>src</th><th>type</th><th>shape</th></tr></thead><tbody></tbody></table>
+<pre id="log"></pre>
+<script>
+(function(){
+  var R={ark:'https://console.byteplus.com/ark',exp:'https://console.byteplus.com/ark/experience',dr:'https://console.byteplus.com/datarangers'};
+  var q=new URLSearchParams(location.search), key=q.get('r')||'ark', url=R[key]||R.ark, mode=q.get('m')||'frame';
+  document.getElementById('meta').textContent='route '+key+' mode '+mode+' : '+url;
+  var f=document.getElementById('f'), t0=Date.now(), full=[], events=[], sent=[], loads=[], child=null;
+  function shape(v,d,p,out){
+    if(d>6||out.length>120)return;
+    if(v===null){out.push(p+': null');return;}
+    var t=typeof v;
+    if(t==='string'){out.push(p+': string len='+v.length);return;}
+    if(t!=='object'){out.push(p+': '+t);return;}
+    var ks=Object.keys(v); out.push(p+': '+(Array.isArray(v)?'array':'object')+' ['+ks.slice(0,40).join(',')+']');
+    ks.slice(0,40).forEach(function(k){shape(v[k],d+1,p+'.'+k,out);});
+  }
+  function render(){
+    var tb=document.querySelector('#tbl tbody'); tb.textContent='';
+    events.slice(-30).forEach(function(r){var tr=document.createElement('tr');[r.t,r.origin,r.src,r.type,r.shape.slice(0,1500)].forEach(function(x){var td=document.createElement('td');td.textContent=String(x);tr.appendChild(td);});tb.appendChild(tr);});
+    document.getElementById('log').textContent='loads='+JSON.stringify(loads)+' sent='+JSON.stringify(sent)+' events='+events.length;
+  }
+  window.addEventListener('message',function(e){
+    var d=e.data, ty=typeof d, out=[];
+    if(d&&ty==='object') ty=['type','path','event','method','sender'].filter(function(k){return k in d;}).map(function(k){return k+'='+String(d[k]).slice(0,100);}).join(' ')||'object';
+    else ty=ty+' len='+String(d).length;
+    try{shape(d,0,'$',out);}catch(_){out.push('shape-throw');}
+    events.push({t:Date.now()-t0,origin:e.origin,src:e.source===child?'child':(e.source===window?'self':'other'),type:ty,shape:out.join(' | ')});
+    full.push(d); render();
+  });
+  window.zqSend=function(s){child.postMessage(JSON.parse(s),'*');sent.push({t:Date.now()-t0,m:s.slice(0,200)});render();return 'sent';};
+  window.zqDump=function(){return JSON.stringify({events:events,sent:sent,loads:loads,frames:child?child.length:null});};
+  window.zqFull=function(){return JSON.stringify(full);};
+  f.addEventListener('load',function(){loads.push(Date.now()-t0);render();});
+  if(mode==='popup'){f.remove();var b=document.createElement('button');b.textContent='open popup';b.onclick=function(){child=window.open(url,'zq21582');};document.body.prepend(b);}
+  else{child=f.contentWindow;f.src=url;}
+  render();
+})();
+</script>
