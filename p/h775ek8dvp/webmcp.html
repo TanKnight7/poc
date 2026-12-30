@@ -1,0 +1,21 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset=utf-8><title>WebMCP cross-origin reach test</title>
+<h3>Demonstrates: cross-origin postMessage delivery to the MCP server on a www.amazon.com page (own test account)</h3>
+<p>Sends only initialize, tools/list and request_context.</p>
+<button id=o>open target</button> <button id=p>post to window</button> <button id=f>load frame</button> <button id=q>post to frame</button>
+<pre id=l></pre><div id=d></div>
+<script>
+const T='https://www.amazon.com/hz/wishlist/ls/3980A9GVMUXPV';
+let w=null,fr=null;const L=s=>l.textContent+=s+'\n';
+addEventListener('message',e=>L('got from '+e.origin+': '+JSON.stringify(e.data).slice(0,400)));
+const M=(p)=>({channel:'mcp-default',type:'mcp',direction:'client-to-server',payload:p});
+function run(t,tag){
+ t.postMessage(M({jsonrpc:'2.0',id:tag+'-init',method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:tag,version:'1'}}}),'*');
+ setTimeout(()=>{t.postMessage(M({jsonrpc:'2.0',id:tag+'-list',method:'tools/list',params:{}}),'*');
+ t.postMessage(M({jsonrpc:'2.0',id:tag+'-ctx',method:'tools/call',params:{name:'request_context',arguments:{}}}),'*');L('posted '+tag)},700);
+}
+o.onclick=()=>{w=window.open(T,'zq92');L('opened, handle '+(w?'kept':'null'))};
+p.onclick=()=>{L('closed='+(w&&w.closed));run(w,'zqxo-win')};
+f.onclick=()=>{fr=document.createElement('iframe');fr.width=900;fr.height=300;fr.src=T;fr.onload=()=>L('frame load event');d.append(fr)};
+q.onclick=()=>run(fr.contentWindow,'zqxo-frame');
+</script>
