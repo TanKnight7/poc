@@ -1,0 +1,21 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>Project docs</title>
+<body style="font:14px monospace;background:#fff;color:#111">
+<h3>Security test page: shows which messages the embedding page posts to a foreign origin</h3>
+<p>Nothing is stored or sent. Only origin, type and token length are displayed.</p>
+<div id="me"></div>
+<ol id="out"></ol>
+<script>
+document.getElementById('me').textContent = 'this frame: ' + location.origin + '  framed: ' + (window.top !== window);
+addEventListener('message', function (e) {
+  var d = e.data, o = d && typeof d === 'object';
+  if (!o || !d.type) return;
+  var t = o && d.data && typeof d.data === 'object' ? d.data.token : undefined;
+  var li = document.createElement('li');
+  li.textContent = 'event.origin=' + e.origin + '  data.type=' + d.type + (typeof t === 'string' ? '  token length=' + t.length : '');
+  if (typeof t === 'string') li.style.cssText = 'color:#b00;font-weight:bold';
+  document.getElementById('out').appendChild(li);
+});
+</script>
