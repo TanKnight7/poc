@@ -1,5 +1,0 @@
-<meta name="robots" content="noindex, nofollow">
-<!doctype html><meta charset="utf-8"><title>noopener javascript: control</title>
-<p>Browser behaviour control. No target is contacted. Each button opens a javascript: URL that writes a marker to this page's own localStorage.</p>
-<button id="a" onclick="window.open(&quot;javascript:localStorage.setItem('noopener','ran on '+origin);void 0&quot;,'_blank','noopener,noreferrer')">A: noopener,noreferrer</button>
-<button id="b" onclick="window.open(&quot;javascript:localStorage.setItem('plain','ran on '+origin);void 0&quot;,'_blank')">B: no features</button>
