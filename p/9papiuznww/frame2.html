@@ -1,0 +1,17 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset=utf-8>
+<meta http-equiv="Content-Security-Policy" content="frame-src https://work.trae.ai">
+<title>frame test 2</title>
+<h3>Security test, own test shares only.</h3>
+<pre id=log></pre>
+<iframe id=f1 width=600 height=400></iframe>
+<iframe id=f2 width=600 height=400></iframe>
+<script>
+const L=m=>{log.textContent+=(performance.now()|0)+' '+m+'\n'};
+document.addEventListener('securitypolicyviolation',e=>L('csp blocked '+e.blockedURI+' '+e.violatedDirective));
+addEventListener('message',e=>L('msg from '+e.origin+' src=f1?'+(e.source===f1.contentWindow)+' src=f2?'+(e.source===f2.contentWindow)+': '+JSON.stringify(e.data).slice(0,500)));
+const P=n=>encodeURIComponent(JSON.stringify({input:{type:'file',uri:'file:///workspace/'+n,isHtmlRender:true},metadata:{displayName:'zqmark'}}));
+f1.src='https://work.trae.ai/share/XD44C-EPD_D.-N/preview?preview='+P('report2.html');
+f2.src='https://work.trae.ai/share/HE_SBJYRMX5_Z5/preview?preview='+P('plain.html');
+let n=0;const t=setInterval(()=>{let a=-1,b=-1;try{a=f1.contentWindow.length}catch(e){};try{b=f2.contentWindow.length}catch(e){};if(n%4==0)L('subframes f1='+a+' f2='+b+' f1title?');if(n>70)clearInterval(t);n++},500);
+</script>
