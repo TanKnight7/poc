@@ -1,0 +1,4 @@
+a,b
+"<img src=x onerror=""document.title='CSVXSS'""",2
+"<script>document.title='CSVXSS2'</script>",3
+"<svg onload=""document.title='CSVXSS3'""></svg>",4
