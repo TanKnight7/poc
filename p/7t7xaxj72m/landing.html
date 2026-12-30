@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>Attacker's page (open redirect test)</title>
+<style>body{font:18px sans-serif;margin:60px;max-width:900px}code{background:#eee;padding:2px 6px}</style></head>
+<body>
+<h1>Attacker's page</h1>
+<p>This page is hosted on tanknight.blog, not on byteplus.com. It demonstrates an open redirect on console.byteplus.com/auth/login through the redirectURI parameter.</p>
+<p>location.href: <code id="u"></code></p>
+<p>document.referrer: <code id="r"></code></p>
+<script>document.getElementById('u').textContent=location.href;document.getElementById('r').textContent=document.referrer||'(empty)';</script>
+</body></html>
