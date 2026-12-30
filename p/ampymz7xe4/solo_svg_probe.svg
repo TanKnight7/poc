@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" onload="document.title='SVGLOAD'">
+<script>document.title='SVGSCRIPT'</script>
+<circle r="5" onload="document.title='SVGCIRCLE'"/>
+<image href="x" onerror="document.title='SVGIMG'"/>
+<foreignObject><img xmlns="http://www.w3.org/1999/xhtml" src="x" onerror="document.title='SVGFO'"/></foreignObject>
+<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1s" onbegin="document.title='SVGAT'"/>
+<a href="javascript:document.title='SVGJS'"><text x="1" y="10">x</text></a>
+</svg>
