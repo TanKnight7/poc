@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+<head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>Attacker-controlled redirect target</title>
+<style>body{font-family:sans-serif;margin:40px}h1{color:#b00}</style></head>
+<body>
+<h1>ATTACKER-CONTROLLED PAGE</h1>
+<p>This page is hosted on tanknight.blog, not on f-p-va.isnssdk.com. Reaching this page proves the browser was redirected off the payment domain.</p>
+<p>location.href: <span id="u"></span></p>
+<p>document.referrer: <span id="r"></span></p>
+<script>document.getElementById('u').textContent = location.href; document.getElementById('r').textContent = document.referrer || '(empty)';</script>
+</body>
+</html>
