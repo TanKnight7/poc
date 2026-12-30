@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>Finding 19290 - LwA code catcher</title></head>
+<body style="font-family:monospace">
+<h2>Finding 19290 - Login with Amazon authorization code received</h2>
+<p>This page demonstrates that a Developer-role collaborator on an Amazon developer account can add this URL as an
+Allowed Return URL of the Administrator's Login with Amazon security profile, and - holding the client secret the same
+console shows them - exchange the authorization code below for an Amazon user's access token.</p>
+<pre id="out">no code in URL</pre>
+<script>
+var q = new URLSearchParams(location.search);
+document.getElementById('out').textContent =
+  'code  = ' + (q.get('code')||'(none)') + '\n' +
+  'scope = ' + (q.get('scope')||'(none)') + '\n' +
+  'state = ' + (q.get('state')||'(none)') + '\n' +
+  'error = ' + (q.get('error')||'(none)') + '\n' +
+  'full  = ' + location.href;
+</script>
+</body></html>
