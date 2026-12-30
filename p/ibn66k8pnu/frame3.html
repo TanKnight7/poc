@@ -1,0 +1,21 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset=utf-8>
+<title>frame test 3</title>
+<h3>Security test, own test shares only.</h3>
+<pre id=log></pre>
+<iframe id=f0 width=300 height=200></iframe>
+<iframe id=f1 width=600 height=400></iframe>
+<iframe id=f2 width=600 height=400></iframe>
+<script>
+const L=m=>{log.textContent+=(performance.now()|0)+' '+m+'\n'};
+const nm=e=>[f0,f1,f2].findIndex(f=>e.source===f.contentWindow||(()=>{try{return e.source.parent===f.contentWindow}catch(x){}})());
+document.addEventListener('securitypolicyviolation',e=>L('csp blocked '+e.blockedURI+' '+e.violatedDirective));
+addEventListener('message',e=>L('msg from '+e.origin+' frame#'+nm(e)+': '+JSON.stringify(e.data).slice(0,600)));
+const P=n=>encodeURIComponent(JSON.stringify({input:{type:'file',uri:'file:///workspace/'+n,isHtmlRender:true},metadata:{displayName:'zqmark'}}));
+const U1='https://work.trae.ai/share/XD44C-EPD_D.-N/preview?preview='+P('report2.html'),U2='https://work.trae.ai/share/HE_SBJYRMX5_Z5/preview?preview='+P('plain.html');
+f0.src=U1;
+let tries=0;
+function go(){tries++;L('try '+tries);f1.src='about:blank';setTimeout(()=>{f1.src=U1},200)}
+setTimeout(()=>{f0.remove();const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content='frame-src https://work.trae.ai';document.head.append(m);L('csp on');go();setTimeout(()=>{f2.src=U2},9000)},14000);
+let n=0;const t=setInterval(()=>{let a=-1,b=-1;try{a=f1.contentWindow.length}catch(e){};try{b=f2.contentWindow.length}catch(e){};if(n++%4==0)L('subframes f1='+a+' f2='+b);if(n>100)clearInterval(t)},500);
+</script>
