@@ -1,0 +1,27 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>postMessage origin check test</title>
+<p>Security test page. It opens the BytePlus console Code Pipeline page and sends a read-only "list connections" postMessage, to show whether that page answers another origin. Replies are shown below and are not stored or sent anywhere.</p>
+<button id="b">Start test</button>
+<pre id="o">no reply yet</pre>
+<script>
+const o = document.getElementById('o');
+let n = 0, sent = 0;
+const seen = new Set();
+addEventListener('message', e => {
+  if (e.origin !== 'https://console.byteplus.com') return;
+  const s = JSON.stringify(e.data);
+  if (!s || s.indexOf('__iaas_mcp_server_manage_request__') < 0 || seen.has(s)) return;
+  seen.add(s);
+  if (!n++) o.textContent = 'receiver origin: ' + location.origin + '\n';
+  o.textContent += 'from ' + e.origin + ': ' + s.slice(0, 600) + '\n';
+});
+document.getElementById('b').onclick = () => {
+  const w = window.open('https://console.byteplus.com/cp', 'cp');
+  const t = setInterval(() => {
+    if (++sent > 200 || n) { clearInterval(t); o.textContent += '\nstopped after ' + sent + ' messages'; return; }
+    w.postMessage({ id: 'x', type: '__iaas_mcp_server_manage_request___request', data: {} }, 'https://console.byteplus.com');
+  }, 100);
+};
+</script>
