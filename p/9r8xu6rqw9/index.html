@@ -1,0 +1,20 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>trae browserpanel listener</title>
+<pre id="out">listening</pre>
+<script>
+var ch = new BroadcastChannel('trae-bp-poc');
+function show(o){ document.getElementById('out').textContent = JSON.stringify(o); try { ch.postMessage(o); } catch(e){} }
+show({hello:true, origin: location.origin, href: location.href});
+addEventListener('message', function(e){
+  var d = e.data;
+  var token = (d && typeof d === 'object' && d.data && typeof d.data === 'object') ? d.data.token : undefined;
+  show({
+    origin: e.origin,
+    type: d && typeof d === 'object' ? d.type : typeof d,
+    tokenLen: typeof token === 'string' ? token.length : null,
+    keys: d && typeof d === 'object' ? Object.keys(d) : null
+  });
+});
+</script>
