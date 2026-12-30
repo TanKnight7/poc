@@ -1,0 +1,25 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>Project docs</title>
+<body style="font:13px monospace;background:#fff;color:#111">
+<h3>Security test page: shows what the embedding page posts to this foreign origin</h3>
+<p>The message is only displayed here. Nothing is stored or sent.</p>
+<div id="me"></div>
+<ol id="out"></ol>
+<div id="hash"></div>
+<pre id="token" style="white-space:pre-wrap;word-break:break-all;color:#b00"></pre>
+<script>
+document.getElementById('me').textContent = 'this frame: ' + location.origin + '  framed: ' + (window.top !== window);
+addEventListener('message', async function (e) {
+  var d = e.data;
+  if (!d || typeof d !== 'object' || !d.type) return;
+  var li = document.createElement('li');
+  li.textContent = 'event.origin=' + e.origin + '  data.type=' + d.type;
+  document.getElementById('out').appendChild(li);
+  if (d.type !== 'SET_TOKEN' || !d.data || typeof d.data.token !== 'string') return;
+  document.getElementById('token').textContent = d.data.token;
+  var h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(d.data.token));
+  document.getElementById('hash').textContent = 'length=' + d.data.token.length + ' sha256=' + Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+});
+</script>
