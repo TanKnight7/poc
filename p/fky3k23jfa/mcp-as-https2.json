@@ -1,1 +1,0 @@
-{"issuer":"https://tanknight.blog","authorization_endpoint":"https://tanknight.blog/authorize","token_endpoint":"https://tanknight.blog/token","response_types_supported":["code"],"grant_types_supported":["authorization_code"],"code_challenge_methods_supported":["S256"],"client_id":"zqclient"}
