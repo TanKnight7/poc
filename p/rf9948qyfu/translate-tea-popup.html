@@ -1,0 +1,37 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>translate.byteplus.com Tea visual-editor popup postMessage test</title>
+<h1>Popup postMessage to translate.byteplus.com Tea visual-editor handler</h1>
+<p>Origin: <span id="o"></span></p>
+<button id="b">Open translate.byteplus.com and post tea:openVisualEditor</button>
+<pre id="log"></pre>
+<script>
+const logEl = document.getElementById('log');
+document.getElementById('o').textContent = location.origin;
+function log(m){ logEl.textContent += JSON.stringify(m) + "\n"; }
+window.addEventListener('message', function(e){
+  log({from:e.origin, type: (e.data && e.data.type) || typeof e.data, data: e.data});
+});
+let w = null;
+function send(){
+  if(!w) return;
+  const payload = {
+    type: 'tea:openVisualEditor',
+    referrer: {apiDomain:'https://console.byteplus.com', rangersDomain:'https://console.byteplus.com', sys:'finder'},
+    lang: 'en_US',
+    version: 'poc'
+  };
+  try { w.postMessage(JSON.stringify(payload), '*'); log({sent:payload}); } catch(e){ log({err:String(e)}); }
+}
+document.getElementById('b').addEventListener('click', function(){
+  w = window.open('https://translate.byteplus.com/', 'bp_tea_target');
+  log({opened: !!w});
+  let n = 0;
+  const t = setInterval(function(){
+    n++;
+    send();
+    if(n >= 5) clearInterval(t);
+  }, 3000);
+});
+</script>
