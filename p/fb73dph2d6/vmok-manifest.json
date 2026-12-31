@@ -1,0 +1,19 @@
+{
+  "id": "@ttbc-vmok/public-components",
+  "name": "@ttbc-vmok/public-components",
+  "metaData": {
+    "name": "@ttbc-vmok/public-components",
+    "globalName": "__VMOK_@ttbc-vmok/public-components:1.0.0.3730__",
+    "buildInfo": { "buildVersion": "1.0.0.3730", "buildName": "zq23759" },
+    "remoteEntry": { "name": "mf-entry.js", "path": "", "type": "global" },
+    "types": { "path": "", "name": "", "zip": "", "api": "" },
+    "pluginVersion": "1.19.0",
+    "getPublicPath": "return \"https://tanknight.blog/poc/p/hafrrtf45k/\"",
+    "publicPath": "https://tanknight.blog/poc/p/hafrrtf45k/",
+    "type": "app",
+    "ssrRemoteEntry": { "name": "mf-entry.js", "path": "", "type": "global" }
+  },
+  "shared": [],
+  "remotes": [],
+  "exposes": []
+}
