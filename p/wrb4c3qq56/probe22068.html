@@ -1,0 +1,40 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>probe: postMessage listeners on console.byteplus.com/datafinder</title></head>
+<body style="font:14px system-ui;margin:16px">
+<p>Security test page for the ByteDance bug bounty program (authorized). Opens the BytePlus DataFinder event-analysis page signed in as the tester's own Demo org account and sends harmless marker messages to its postMessage listeners; it displays replies here and sends nothing anywhere else.</p>
+<button id="go" style="font:16px system-ui;padding:8px 14px">run probes</button>
+<button id="ve" style="font:16px system-ui;padding:8px 14px">send openVisualEditor</button>
+<pre id="log" style="background:#f4f4f4;padding:8px;white-space:pre-wrap"></pre>
+<script>
+(function(){
+  var O='https://console.byteplus.com', PAGE=O+'/datafinder/project/2428400/event-analysis', T0=Date.now(), lines=[], w=null;
+  function L(s){lines.push(((Date.now()-T0)/1000).toFixed(2)+'s '+s);document.getElementById('log').textContent=lines.join('\n');}
+  function post(o){ try{ w.postMessage(o,'*'); L('SENT '+JSON.stringify(o)); }catch(e){ L('send fail '+e); } }
+  addEventListener('message',function(e){
+    if(!w||e.source!==w) return;
+    var d=e.data;
+    L('RECV origin='+e.origin+' '+JSON.stringify(d).slice(0,400));
+  });
+  function seq(list){
+    var t=0; list.forEach(function(pair){ t+=pair[0]; setTimeout(function(){ if(w) post(pair[1]); }, t); });
+  }
+  document.getElementById('go').onclick=function(){
+    w=open(PAGE,'zqprobe'+Date.now(),'width=900,height=650');
+    if(!w){L('popup blocked');return;}
+    L('opened popup');
+    seq([
+      [2500,{type:'init',data:{token:'BYTEFINDER'},frameId:'zq1'}],
+      [500,{type:'tea:openVisualABEditor',data:{appId:'wrong-zq',lang:'en'}}],
+      [500,{type:'not-a-real-type-zq'}],
+      [500,{type:'tea:openHeatMapCore',data:{app_id:'wrong-zq'}}],
+      [500,{type:'URL_CHANGE',data:{resultId:'zq'}}],
+      [3000,{type:'not-a-real-type-zq-end'}]
+    ]);
+  };
+  document.getElementById('ve').onclick=function(){
+    if(!w){L('no popup');return;}
+    post({type:'tea:openVisualEditor',data:{referrer:'https://tanknight.blog',lang:'en',version:'zq'}});
+  };
+  L('ready');
+})();
+</script></body></html>
