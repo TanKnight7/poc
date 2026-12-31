@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Frame check: /datafinder on another origin</title>
+<script>
+var q = new URLSearchParams(location.search);
+var HOST = q.get('host') === 'console-embedded.byteplus.com' ? 'console-embedded.byteplus.com' : 'console.byteplus.com';
+if (q.get('pin')) document.write('<meta http-equiv="Content-Security-Policy" content="frame-src https://' + HOST + '/datafinder">');
+</script></head>
+<body style="font-family:sans-serif;padding:1.5em">
+<h1 id="h"></h1>
+<p>Demonstrates: whether /datafinder loads in a frame on another origin. Sends the page nothing but a harmless marker and collects nothing.</p>
+<pre id="log"></pre>
+<script>
+document.getElementById('h').textContent = q.get('pin') ? 'Frame with a frame-src rule for /datafinder' : 'Plain frame, no frame-src rule';
+var t0 = performance.now(), n = 0;
+function say(s) { document.getElementById('log').textContent += Math.round(performance.now() - t0) + ' ms  ' + s + '\n'; }
+var f = document.createElement('iframe');
+f.style.cssText = 'width:900px;height:420px;border:2px solid #888';
+f.onload = function () { say('frame load event ' + (++n)); };
+document.addEventListener('securitypolicyviolation', function (e) { say('blocked by this page: ' + e.effectiveDirective + ' ' + e.blockedURI); });
+f.src = 'https://' + HOST + '/datafinder';
+document.body.appendChild(f);
+say('framed ' + f.src);
+// Harmless marker: asks the listener for the type of a built-in property. No code is sent.
+var done, timer = setInterval(function () {
+  f.contentWindow.postMessage({ id: 'm1', type: 'GET', path: ['constructor', 'name'] }, '*');
+}, 50);
+window.addEventListener('message', function (e) {
+  if (done || e.source !== f.contentWindow || !e.data || e.data.id !== 'm1') return;
+  done = 1; clearInterval(timer); say('the framed page answered: ' + JSON.stringify(e.data) + ' from ' + e.origin);
+});
+</script>
+</body></html>
