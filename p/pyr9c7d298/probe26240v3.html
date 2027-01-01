@@ -1,0 +1,54 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>sandbox null-origin probe 26240 v3</title>
+<div id="log" style="white-space:pre-wrap;font:14px monospace"></div>
+<script>
+var L = document.getElementById('log');
+function plog(s){ window.LOG.push(s); L.textContent += s + "\n"; }
+window.LOG = [];
+var qs = location.search;
+if (qs.indexOf('popup=1') >= 0) {
+  var cm = 'no';
+  try { cm = 'ok:' + JSON.stringify(document.cookie); } catch(e) { cm = 'THREW:' + e.name + ':' + e.message; }
+  var info = {kind:'popup_hello', locOrigin:location.origin, href:location.href, hasOpener:!!window.opener, isTop:(window===window.top), cookie:cm};
+  plog('POPUP ' + JSON.stringify(info));
+  window.addEventListener('message', function(e){
+    var r = {kind:'popup_reply', data:e.data, eOrigin:e.origin, locOrigin:location.origin, eq:(e.origin===location.origin)};
+    plog('POPUP_RECV ' + JSON.stringify(r));
+    try { e.source.postMessage(r, '*'); } catch(x){ plog('reply err ' + x); }
+  }, false);
+  setTimeout(function(){
+    try { if (window.opener) window.opener.postMessage(info, '*'); } catch(x){ plog('hello err ' + x); }
+  }, 300);
+} else {
+  var hostUrl = location.href.split('?')[0] + '?popup=1';
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    plog('HOST got origin=' + e.origin + ' data=' + JSON.stringify(d));
+    if (d.kind === 'child_hello') {
+      try { e.source.postMessage({kind:'cfg', url:hostUrl}, '*'); } catch(x){ plog('cfg err ' + x); }
+    }
+  }, false);
+  var srcdoc = [
+    '<!doctype html><meta charset="utf-8">',
+    '<button id="b" style="position:fixed;left:0;top:0;width:100vw;height:100vh;font-size:40px">OPEN</button>',
+    '<div id="st" style="position:fixed;left:0;bottom:0;background:#fff">child</div>',
+    '<script>',
+    'var cm="no"; try{cm="ok:"+JSON.stringify(document.cookie);}catch(e){cm="THREW:"+e.name+":"+e.message;}',
+    'var tgt=""; var w=null;',
+    'parent.postMessage({kind:"child_hello", locOrigin:location.origin, href:location.href, cookie:cm, hasSandbox:typeof sandbox}, "*");',
+    'document.getElementById("b").onclick=function(){ try{ w=window.open(tgt, "zq26240pop"); parent.postMessage({kind:"child_open", ok:!!w, tgt:tgt}, "*"); }catch(e){ parent.postMessage({kind:"child_open_err", err:String(e)}, "*"); } };',
+    'setInterval(function(){ if(w){ try{ w.postMessage({kind:"from_child", probe:26240}, "*"); parent.postMessage({kind:"child_sent"}, "*"); }catch(e){ parent.postMessage({kind:"child_send_err", err:String(e)}, "*"); } } }, 700);',
+    'window.addEventListener("message", function(e){ if(e.data&&e.data.kind==="cfg"){ tgt=e.data.url; parent.postMessage({kind:"child_got_cfg", url:tgt}, "*"); return;} parent.postMessage({kind:"child_relay", data:e.data, eOrigin:e.origin, locOrigin:location.origin, eq:(e.origin===location.origin)}, "*"); }, false);',
+    '<\/script>'
+  ].join('');
+  var f = document.createElement('iframe');
+  f.sandbox = 'allow-scripts allow-popups';
+  f.srcdoc = srcdoc;
+  f.style = 'position:fixed;left:0;top:0;width:100vw;height:100vh;border:0;z-index:10';
+  document.body.appendChild(f);
+  var hcm; try{hcm='ok:'+JSON.stringify(document.cookie);}catch(e){hcm='THREW:'+e.name;}
+  plog('HOST hostLocOrigin=' + location.origin + ' hostCookie=' + hcm + ' hostUrl=' + hostUrl);
+}
+</script>
