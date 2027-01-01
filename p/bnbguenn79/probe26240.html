@@ -1,0 +1,49 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>sandbox null-origin probe 26240</title>
+<div id="log" style="white-space:pre-wrap;font:14px monospace"></div>
+<script>
+var L = document.getElementById('log');
+function log(s){ L.textContent += s + "\n"; }
+window.LOG = [];
+function plog(s){ window.LOG.push(s); log(s); }
+var qs = location.search;
+if (qs.indexOf('popup=1') >= 0) {
+  var cm = 'no';
+  try { cm = 'ok:' + JSON.stringify(document.cookie); } catch(e) { cm = 'THREW:' + e.name + ':' + e.message; }
+  plog('POPUP self locOrigin=' + location.origin + ' href=' + location.href + ' hasOpener=' + !!window.opener + ' isTop=' + (window === window.top) + ' sandboxed=' + (typeof sandbox !== 'undefined'));
+  plog('POPUP cookie=' + cm);
+  window.addEventListener('message', function(e){
+    var r = 'POPUP_RECV data=' + JSON.stringify(e.data) + ' eOrigin=' + e.origin + ' locOrigin=' + location.origin + ' eq=' + (e.origin === location.origin);
+    plog(r);
+    try { e.source.postMessage({kind:'popup_reply', r:r}, '*'); } catch(x){ plog('POPUP reply err ' + x); }
+  }, false);
+  setTimeout(function(){
+    try { if (window.opener) window.opener.postMessage({kind:'popup_hello', locOrigin:location.origin, href:location.href, hasOpener:!!window.opener, cookie:cm}, '*'); } catch(x){ plog('hello err ' + x); }
+  }, 300);
+} else {
+  window.addEventListener('message', function(e){
+    plog('HOST got from origin=' + e.origin + ' data=' + JSON.stringify(e.data));
+  }, false);
+  var srcdoc = [
+    '<!doctype html><meta charset="utf-8">',
+    '<button id="b" style="position:fixed;left:0;top:0;width:100vw;height:100vh;font-size:40px">OPEN</button>',
+    '<div id="st" style="position:fixed;left:0;bottom:0;background:#fff">child</div>',
+    '<script>',
+    'var cm="no"; try{cm="ok:"+JSON.stringify(document.cookie);}catch(e){cm="THREW:"+e.name+":"+e.message;}',
+    'parent.postMessage({kind:"child_hello", locOrigin:location.origin, href:location.href, cookie:cm}, "*");',
+    'var w=null;',
+    'document.getElementById("b").onclick=function(){ try{ w=window.open(location.href.replace("?popup=1","") + "?popup=1", "zq26240pop"); parent.postMessage({kind:"child_open", ok:!!w}, "*"); }catch(e){ parent.postMessage({kind:"child_open_err", err:String(e)}, "*"); } };',
+    'setInterval(function(){ if(w){ try{ w.postMessage({kind:"from_child", probe:26240}, "*"); parent.postMessage({kind:"child_sent"}, "*"); }catch(e){ parent.postMessage({kind:"child_send_err", err:String(e)}, "*"); } } }, 700);',
+    'window.addEventListener("message", function(e){ parent.postMessage({kind:"child_relay", data:e.data, eOrigin:e.origin, locOrigin:location.origin, eq:(e.origin===location.origin)}, "*"); }, false);',
+    '<\/script>'
+  ].join('');
+  var f = document.createElement('iframe');
+  f.sandbox = 'allow-scripts allow-popups';
+  f.srcdoc = srcdoc;
+  f.style = 'position:fixed;left:0;top:0;width:100vw;height:100vh;border:0;z-index:10';
+  document.body.appendChild(f);
+  plog('HOST hostLocOrigin=' + location.origin + ' hostCookieTry=' + (function(){try{return 'ok:'+JSON.stringify(document.cookie);}catch(e){return 'THREW:'+e.name;} })());
+}
+</script>
