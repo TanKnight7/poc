@@ -1,0 +1,17 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>parent26240</title>
+<div id="log" style="white-space:pre-wrap;font:14px monospace"></div>
+<script>
+var L=document.getElementById('log');
+function plog(s){ L.textContent += s + '\n'; }
+window.addEventListener('message', function(e){ plog('PARENT got e.origin=' + e.origin + ' data=' + JSON.stringify(e.data)); }, false);
+var f=document.createElement('iframe');
+f.sandbox='allow-scripts allow-popups';
+f.src='https://tanknight.blog/poc/p/axa9j56y4d/child26240v2.html';
+f.style='position:fixed;left:0;top:0;width:100vw;height:100vh;border:0';
+f.onload=function(){ plog('iframe onload fired'); };
+document.body.appendChild(f);
+plog('parent origin=' + location.origin);
+</script>
