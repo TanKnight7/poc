@@ -1,0 +1,18 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>pm test A</title></head><body>
+<button id="b" onclick="op()">open B flood</button>
+<pre id="o">A idle</pre>
+<script>
+var BURL="https://tanknight.blog/poc/p/avg9e57knv/pmtest_b.html";
+var w=null,worker=null,timers=[],t0=0,batches=0,ticks=0,bins=[];
+function st(){ document.getElementById('o').textContent='A batches='+batches+' ticks='+ticks+' elapsed='+(t0?Math.round(performance.now()-t0):0)+' vis='+document.visibilityState+' bins='+JSON.stringify(bins); }
+function send(){ if(!w||w.closed)return; w.postMessage({k:'x',t:Math.round(performance.now()-t0)},'*'); batches++; var b=Math.floor((performance.now()-t0)/250); while(bins.length<=b)bins.push(0); bins[b]++; }
+function tick(){ if(w&&!w.closed){ticks++;send();st();} }
+window.op=function(){ w=window.open(BURL,'pmtest_b'); t0=performance.now(); batches=0; ticks=0; bins=[]; send();
+ for(var k=0;k<64;k++) timers.push(setInterval(send,1000+16*k));
+ var src="setInterval(function(){postMessage(0)},12);";
+ worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+ worker.onmessage=tick; st(); setTimeout(function(){ clearInterval(0); st(); },8000);
+};
+window.q=function(){return {batches:batches,ticks:ticks,vis:document.visibilityState,bins:bins,el:t0?Math.round(performance.now()-t0):0};};
+</script></body></html>
