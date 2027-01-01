@@ -1,0 +1,15 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>pm sched B2</title></head><body>
+<pre id="o">B2 idle</pre>
+<script>
+var ord=[], n=0, xdone=false;
+window.addEventListener('message',function(e){ n++; if(ord.length<10)ord.push('m@'+Math.round(performance.now())); });
+function show(){ document.getElementById('o').textContent='n='+n+' xdone='+xdone+' ord='+JSON.stringify(ord); }
+var x=new XMLHttpRequest();
+x.open('GET','https://tanknight.blog/poc/p/avg9e57knv/pmtest_b.html?xhr=1&t='+Math.random(),true);
+x.onload=function(){ xdone=true; ord.push('X@'+Math.round(performance.now())); show(); };
+x.send();
+var s=performance.now(); while(performance.now()-s<2000){} // busy 2s; XHR response and messages queue up
+ord.push('loopend@'+Math.round(performance.now()));
+setTimeout(show,3000); setTimeout(show,6000);
+</script></body></html>
