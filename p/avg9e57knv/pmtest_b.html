@@ -1,0 +1,7 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>pm test B</title></head><body>
+<pre id="o">B idle</pre>
+<script>
+var n=0,first=-1,last=-1,types={};
+window.addEventListener('message',function(e){ n++; var t=performance.now(); if(first<0)first=t; last=t; types[e.data&&e.data.k]=(types[e.data&&e.data.k]||0)+1; document.getElementById('o').textContent='B n='+n+' first='+Math.round(first)+' last='+Math.round(last)+' types='+JSON.stringify(types); });
+</script></body></html>
