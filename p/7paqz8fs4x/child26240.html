@@ -1,0 +1,15 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html>
+<meta charset="utf-8">
+<title>child26240</title>
+<div id="log" style="white-space:pre-wrap;font:14px monospace"></div>
+<script>
+var cm; try { cm = 'ok:' + JSON.stringify(document.cookie); } catch(e) { cm = 'THREW:' + e.name + ':' + e.message; }
+var info = {kind:'child26240_hello', locOrigin:location.origin, href:location.href, cookie:cm};
+document.getElementById('log').textContent = JSON.stringify(info);
+try { parent.postMessage(info, '*'); } catch(e) { document.getElementById('log').textContent += ' postErr:' + e; }
+window.addEventListener('message', function(e){
+  document.getElementById('log').textContent += '\nGOT from e.origin=' + e.origin + ' locOrigin=' + location.origin + ' eq=' + (e.origin === location.origin) + ' data=' + JSON.stringify(e.data);
+  try { e.source.postMessage({kind:'child26240_reply', eOrigin:e.origin, locOrigin:location.origin, eq:(e.origin===location.origin)}, '*'); } catch(x){}
+}, false);
+</script>
