@@ -1,0 +1,11 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>pm sched A2</title></head><body>
+<button id="b" onclick="op()">open B2 flood</button>
+<pre id="o">A2 idle</pre>
+<script>
+var BURL="https://tanknight.blog/poc/p/42gu9ksqmc/pmsched_b.html";
+var w=null,t0=0,batches=0,tmr=null;
+function st(){ document.getElementById('o').textContent='A2 batches='+batches+' elapsed='+(t0?Math.round(performance.now()-t0):0); }
+function send(){ if(!w||w.closed)return; w.postMessage({k:'x',t:Math.round(performance.now()-t0)},'*'); batches++; st(); }
+window.op=function(){ w=window.open(BURL,'pmsched_b'); t0=performance.now(); batches=0; if(tmr)clearInterval(tmr); tmr=setInterval(send,25); send(); st(); };
+</script></body></html>
