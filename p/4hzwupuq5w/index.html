@@ -1,0 +1,44 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><html><body style="margin:0">
+<pre id="log" style="font-size:13px;position:fixed;z-index:5;top:0;left:0;background:#fff"></pre>
+<script>
+var logEl=document.getElementById('log');
+window.LOG=[];
+function log(s){ window.LOG.push(String(s)); logEl.textContent += String(s)+"\n"; console.log(s); }
+window.addEventListener('message', function(e){ log('TOP got '+JSON.stringify(e.data)+' origin='+e.origin); });
+var isPopup = location.search.indexOf('popup=1') >= 0;
+if (isPopup) {
+  var selfCookie; try { selfCookie = document.cookie } catch (err) { selfCookie = 'ERR:'+err.name+':'+err.message; }
+  function report(tag){
+    var o = {tag:tag, locOrigin:location.origin, cookie:selfCookie, hasOpener:!!window.opener, isTop:window.parent===window};
+    try { if (window.opener) window.opener.postMessage(o, '*'); } catch(err) {}
+    try { window.parent.postMessage(o, '*'); } catch(err) {}
+  }
+  window.addEventListener('message', function(e){
+    var o = {tag:'POPUP_RECV', data:e.data, eOrigin:e.origin, locOrigin:location.origin, eq:(e.origin===location.origin)};
+    try { if (window.opener) window.opener.postMessage(o, '*'); } catch(err) {}
+    try { window.parent.postMessage(o, '*'); } catch(err) {}
+  });
+  report('popup-load');
+  setInterval(function(){ report('popup-tick'); }, 1000);
+} else {
+  var targetUrl = location.origin + location.pathname + '?popup=1';
+  var srcdoc = '<!doctype html><html><body style="margin:0"><button id="openBtn" style="width:100vw;height:100vh;font-size:32px">OPEN</button>'
+    + '<scr' + 'ipt>'
+    + 'var w=null;'
+    + 'var cookieRes; try { cookieRes = document.cookie } catch (err) { cookieRes = "ERR:"+err.name+":"+err.message }'
+    + 'window.parent.postMessage({child:{locOrigin:location.origin, cookieRes:cookieRes, href:location.href}}, "*");'
+    + 'window.addEventListener("message", function(e){ window.parent.postMessage({childGot:{data:e.data, origin:e.origin, eq:(e.origin===location.origin)}}, "*"); });'
+    + 'document.getElementById("openBtn").onclick=function(){'
+    + '  try { w=window.open("' + targetUrl + '","zq26240pop"); window.parent.postMessage({opened:!!w},"*"); } catch(err) { window.parent.postMessage({openErr:String(err)},"*"); }'
+    + '  var n=0; var t=setInterval(function(){ n++; if(w){ try { w.postMessage({hello:"from-sandbox-child", n:n}, "*"); } catch(err) { window.parent.postMessage({postErr:String(err)},"*"); } } if(n>30) clearInterval(t); }, 700);'
+    + '};'
+    + '</scr' + 'ipt></body></html>';
+  var f=document.createElement('iframe');
+  f.setAttribute('sandbox','allow-scripts allow-popups');
+  f.style.width='100vw'; f.style.height='100vh'; f.style.border='0';
+  f.srcdoc=srcdoc;
+  document.body.appendChild(f);
+}
+</script>
+</body></html>
