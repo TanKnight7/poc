@@ -1,0 +1,18 @@
+<meta name="robots" content="noindex, nofollow">
+<!doctype html><meta charset="utf-8"><title>smil-lab2</title><body><p id="status">wait</p><span id="host"></span><script>
+var host=document.getElementById('host');
+host.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="360">'
++'<a id="a1"><animate attributeName="href" values="#animA" begin="0s" fill="freeze"/><text x="10" y="30" font-size="20">A</text></a>'
++'<a id="a2"><animate attributeName="href" values="javascript:document.title=\'PWN2\'" begin="0s" fill="freeze"/><text x="10" y="70" font-size="20">B</text></a>'
++'<a id="a3" xlink:href="#"><animate attributeName="xlink:href" values="javascript:document.title=\'PWN3\'" begin="0s" fill="freeze"/><text x="10" y="110" font-size="20">C</text></a>'
++'<a id="a4"><animate attributeName="href" to="javascript:document.title=\'PWN4\'" begin="0s" fill="freeze"/><text x="10" y="150" font-size="20">D</text></a>'
++'<a id="a5"><set attributeName="href" to="javascript:document.title=\'PWN5\'"/><text x="10" y="190" font-size="20">E</text></a>'
++'<a id="a6"><animate attributeName="href" values="javascript:document.title=\'PWN6\'" dur="1s" begin="0s" fill="freeze"/><text x="10" y="230" font-size="20">F</text></a>'
++'</svg>';
+setTimeout(function(){
+ var ids=['a1','a2','a3','a4','a5','a6'], out=[];
+ ids.forEach(function(id){var el=document.getElementById(id); out.push(id+' attr='+el.getAttribute('href')+' xlink='+el.getAttributeNS('http://www.w3.org/1999/xlink','href')+' hrefObj='+(el.href&&el.href.baseVal!==undefined?el.href.baseVal:el.href));});
+ out.push('title='+document.title);
+ document.getElementById('status').textContent=out.join(' | ');
+},1200);
+</script></body>
