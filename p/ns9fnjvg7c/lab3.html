@@ -1,0 +1,67 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><title>dp253/259 lab</title></head><body>
+<div id="out"></div>
+<script src="https://tanknight.blog/poc/p/xnqzh7mgi3/dp259.js"></script>
+<script>window.DP259=window.DOMPurify; delete window.DOMPurify; window.V259=window.DP259.version;</script>
+<script src="https://tanknight.blog/poc/p/q9xqitedbv/dp253.js"></script>
+<script>window.DP253=window.DOMPurify; delete window.DOMPurify; window.V253=window.DP253.version;</script>
+<script>
+(function(){
+  var CFG={FORBID_ATTR:["style"],FORBID_TAGS:["style"]};
+  function unesc(s){ var m={"&amp;":"&","&lt;":"<","&gt;":">","&quot;":"\"","&#39;":"'"}; return String(s).replace(/&(?:amp|lt|gt|quot|#(0+)?39);/g,function(c){return Object.prototype.hasOwnProperty.call(m,c)?m[c]:c;}); }
+  function prep259(c){ return "<svg>"+decodeURIComponent(String(c)).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/<(rect|circle|ellipse|polygon|path)/g,'<$1 vector-effect="non-scaling-stroke"')+"</svg>"; }
+  function prep253(c){ return "<svg>"+unesc(String(c)).replace(/<(rect|circle|ellipse|polygon|path)/g,'<$1 vector-effect="non-scaling-stroke"')+"</svg>"; }
+  function san(c,ver){
+    ver=ver||"259";
+    var D=ver==="253"?window.DP253:window.DP259;
+    var S,err=null; try{ S=(ver==="253"?prep253:prep259)(c); }catch(e){ return {err:"prep:"+e.message}; }
+    var C=""; try{ C=D.sanitize(S,CFG); }catch(e){ err="san:"+e.message; }
+    var O=C.replace(/<svg>(.*)<\/svg>/,function(e,t){return t;});
+    return {S:S,C:C,O:O,err:err};
+  }
+  var SVGNS="http://www.w3.org/2000/svg", MATHNS="http://www.w3.org/1998/Math/MathML";
+  function scan(O,attach){
+    var H=document.createElementNS(SVGNS,"svg"); var err=null;
+    try{ H.innerHTML=O; }catch(e){ err=e.message; }
+    var res={err:err,summary:[],bad:[]};
+    (function walk(n){
+      var ch=n.childNodes;
+      for(var i=0;i<ch.length;i++){
+        var c=ch[i];
+        if(c.nodeType===1){
+          var pref=c.namespaceURI===SVGNS?"s:":(c.namespaceURI===MATHNS?"m:":"h:");
+          var tn=c.tagName.toLowerCase();
+          res.summary.push(pref+tn);
+          var at=c.attributes;
+          for(var j=0;j<at.length;j++){
+            var an=at[j].name.toLowerCase(), av=at[j].value;
+            if(an.indexOf("on")===0) res.bad.push(c.tagName+"."+at[j].name+"="+av);
+            if(["href","xlink:href","src","action","formaction","srcdoc","values","to","from","by","begin","onbegin","data"].indexOf(an)>=0 && /javascript:|data:text\/html|vbscript:/i.test(av)) res.bad.push(c.tagName+"["+at[j].name+"]="+av);
+            if(an==="attributename" && /href/i.test(av)) res.bad.push(c.tagName+"[attributeName]="+av);
+            if(an==="srcdoc") res.bad.push(c.tagName+"[srcdoc]");
+          }
+          walk(c);
+        } else if(c.nodeType===3){ if(c.data) res.summary.push("t:"+JSON.stringify(c.data).slice(0,80)); }
+        else if(c.nodeType===8){ res.summary.push("c:"+JSON.stringify(c.data).slice(0,80)); }
+        else { res.summary.push("n"+c.nodeType+(c.data?":"+JSON.stringify(String(c.data)).slice(0,60):"")); }
+      }
+    })(H);
+    res.html=H.innerHTML.slice(0,600);
+    if(attach){ try{ (attach.nodeType?attach:document.getElementById("out")).appendChild(H); res.attached=true; }catch(e){ res.attachErr=e.message; } }
+    return res;
+  }
+  function sinkTest(c,ver,attach){ var r=san(c,ver); if(!r.C&&r.err) return r; r.scan=scan(r.O,attach); return r; }
+  function test(list,ver){ var out=[]; for(var i=0;i<list.length;i++){ var r=sinkTest(list[i],ver,false); out.push({i:i,ok:!!(r.scan&&r.scan.bad.length===0),bad:r.scan?r.scan.bad:null,sum:r.scan?r.scan.summary.slice(0,14):null,O:r.O?r.O.slice(0,300):null,err:r.err||(r.scan&&r.scan.err)||null}); } return out; }
+  function enc(s){ return encodeURIComponent(s); }
+  window.LAB={CFG:CFG,unesc:unesc,prep259:prep259,prep253:prep253,san:san,scan:scan,sinkTest:sinkTest,test:test,enc:enc,V259:window.V259,V253:window.V253};
+  var smoke={};
+  try{
+    smoke.v259=window.V259; smoke.v253=window.V253;
+    smoke.pos=sinkTest("<img src=x onerror=window.__fire=1>","259").scan;
+    smoke.smil=sinkTest(encodeURIComponent('<a><animate attributeName="href" values="javascript:alert(1)" begin="0s" fill="freeze"/><text x="2" y="16">C</text></a>'),"259").scan;
+    smoke.hello=sinkTest(encodeURIComponent('<text x="5" y="15" fill="red">HELLO_SHAPE</text>'),"259").scan;
+  }catch(e){ smoke.err=e.message; }
+  window.__smoke=smoke;
+})();
+</script>
+</body></html>
